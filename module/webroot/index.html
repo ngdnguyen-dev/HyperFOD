@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>HyperFOD — ngdnguyen</title>
+<style>
+:root {
+  --bg: #0a0d14;
+  --surface: rgba(255,255,255,0.055);
+  --surface-2: rgba(255,255,255,0.085);
+  --border: rgba(255,255,255,0.10);
+  --border-hi: rgba(255,255,255,0.22);
+  --text: #f3f6fc;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --accent-2: #6366f1;
+  --ok: #10b981;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --radius: 18px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: radial-gradient(120% 60% at 50% -10%, rgba(59,130,246,0.22), transparent 60%),
+              radial-gradient(90% 50% at 90% 20%, rgba(139,92,246,0.14), transparent 55%),
+              var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "MiSans", "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  overscroll-behavior: none;
+}
+.app {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 16px) + 14px) 14px calc(env(safe-area-inset-bottom, 20px) + 92px);
+}
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.brand h1 {
+  margin: 0; font-size: 21px; font-weight: 750; letter-spacing: -0.3px;
+  background: linear-gradient(135deg, #fff 0%, #93c5fd 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600; padding: 5px 10px;
+  border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--muted);
+}
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.pill.warn .dot { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+
+/* Toggle Switch */
+.switch {
+  position: relative; width: 48px; height: 28px; flex-shrink: 0;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch span {
+  position: absolute; inset: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(255,255,255,0.16); transition: .22s ease;
+}
+.switch span:before {
+  content: ""; position: absolute; left: 3px; top: 3px;
+  width: 22px; height: 22px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35); transition: .22s cubic-bezier(.34,1.4,.64,1);
+}
+.switch input:checked + span { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.switch input:checked + span:before { transform: translateX(20px); }
+.switch.sm { width: 40px; height: 23px; }
+.switch.sm span:before { width: 17px; height: 17px; }
+.switch.sm input:checked + span:before { transform: translateX(17px); }
+
+/* Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+  backdrop-filter: blur(18px);
+}
+.card-title {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; font-weight: 700; color: #dbeafe; margin-bottom: 10px;
+  text-transform: uppercase; letter-spacing: 0.4px;
+}
+
+/* Preview Stage */
+.preview-card { padding: 12px; }
+.preview-stage {
+  position: relative; width: 100%; height: 235px; border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 82%, rgba(59,130,246,0.22), rgba(15,23,42,0.92) 70%);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.preview-title {
+  position: absolute; top: 10px; left: 0; right: 0; text-align: center; pointer-events: none;
+}
+.preview-title .t1 { font-size: 14px; font-weight: 700; color: #fff; }
+.preview-title .t2 { font-size: 11px; color: rgba(255,255,255,0.68); margin-top: 1px; }
+#previewCanvas { width: 100%; height: 100%; display: block; }
+
+/* Tabs */
+.tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 14px; padding: 4px; margin-bottom: 12px;
+}
+.tab {
+  border: none; background: transparent; color: var(--muted);
+  font-size: 13px; font-weight: 650; padding: 9px 6px; border-radius: 10px;
+  cursor: pointer; transition: .18s;
+}
+.tab.active {
+  background: linear-gradient(135deg, rgba(59,130,246,0.28), rgba(99,102,241,0.28));
+  color: #fff; border: 1px solid rgba(99,102,241,0.45);
+}
+.pane { display: none; }
+.pane.active { display: block; }
+
+/* Shortcut List */
+.item-list { display: flex; flex-direction: column; gap: 8px; }
+.sc-item {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 14px; padding: 10px 10px; transition: .15s;
+}
+.sc-item.disabled { opacity: 0.48; }
+.sc-badge {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 15px; color: #fff;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.35);
+}
+.sc-info { flex: 1; min-width: 0; }
+.sc-name { font-size: 14px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.sc-tag {
+  display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 6px;
+  background: rgba(59,130,246,0.18); color: #93c5fd; margin-right: 4px; font-weight: 600;
+}
+.sc-actions { display: flex; align-items: center; gap: 4px; }
+.icon-btn {
+  width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-size: 13px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn.del { color: #fca5a5; border-color: rgba(239,68,68,0.3); }
+
+/* Buttons */
+.btn {
+  border: none; border-radius: 12px; padding: 11px 14px; font-size: 13px; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: .16s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; width: 100%; }
+.btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Layout Grid */
+.layout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.opt-card {
+  background: rgba(255,255,255,0.035); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 11px; cursor: pointer; text-align: left; transition: .18s;
+  color: var(--text);
+}
+.opt-card.active {
+  border-color: var(--accent);
+  background: rgba(59,130,246,0.14);
+  box-shadow: 0 0 0 1px rgba(59,130,246,0.35);
+}
+.opt-card .ot { font-size: 13px; font-weight: 700; margin-top: 4px; }
+.opt-card .od { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.seg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.seg-btn {
+  border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--muted);
+  border-radius: 10px; padding: 8px 4px; font-size: 11.5px; font-weight: 650; cursor: pointer;
+}
+.seg-btn.active { background: rgba(59,130,246,0.22); border-color: var(--accent); color: #fff; }
+
+/* Sliders */
+.slider-row { margin-bottom: 12px; }
+.slider-row:last-child { margin-bottom: 0; }
+.slider-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
+.slider-head b { color: #93c5fd; font-variant-numeric: tabular-nums; }
+input[type=range] {
+  width: 100%; accent-color: var(--accent); height: 5px; cursor: pointer;
+}
+.row-between {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.row-between:last-child { border-bottom: none; padding-bottom: 0; }
+.row-between .lbl { font-size: 13px; font-weight: 600; }
+.row-between .sub { font-size: 11px; color: var(--muted); }
+
+/* Color Swatches */
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.swatch {
+  width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+  border: 2px solid rgba(255,255,255,0.2); transition: .15s;
+}
+.swatch.active { transform: scale(1.16); border-color: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.45); }
+
+/* Floating Save Bar */
+.fab-bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  padding: 10px 14px calc(env(safe-area-inset-bottom, 14px) + 10px);
+  background: linear-gradient(to top, rgba(10,13,20,0.98) 65%, transparent);
+  display: flex; justify-content: center; z-index: 40;
+}
+.fab-inner {
+  width: 100%; max-width: 540px; display: flex; gap: 8px;
+}
+
+/* Modal Sheet */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);
+  display: none; align-items: flex-end; justify-content: center; z-index: 80;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+  background: #121722; border-top-left-radius: 22px; border-top-right-radius: 22px;
+  border: 1px solid var(--border-hi); padding: 16px 16px calc(env(safe-area-inset-bottom, 16px) + 16px);
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+}
+.modal-head h3 { margin: 0; font-size: 16px; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+.field input, .field select, .field textarea {
+  width: 100%; background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text); padding: 9px 11px; font-size: 13px;
+  outline: none; font-family: inherit;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+.preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+.preset-chip {
+  border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text);
+  border-radius: 11px; padding: 9px 6px; font-size: 11.5px; font-weight: 600;
+  cursor: pointer; text-align: center;
+}
+.preset-chip:active { background: rgba(59,130,246,0.25); }
+.app-picker-list {
+  max-height: 220px; overflow-y: auto; border: 1px solid var(--border);
+  border-radius: 12px; background: rgba(0,0,0,0.25);
+}
+.app-row {
+  padding: 9px 11px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer;
+}
+.app-row:hover, .app-row:active { background: rgba(59,130,246,0.2); }
+.app-row .an { font-size: 13px; font-weight: 650; }
+.app-row .ap { font-size: 11px; color: var(--muted); word-break: break-all; }
+
+/* Log & Toast */
+.log-box {
+  background: rgba(0,0,0,0.45); border: 1px solid var(--border); border-radius: 11px;
+  padding: 10px; font-family: monospace; font-size: 11px; color: #cbd5e1;
+  max-height: 180px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+}
+.toast {
+  position: fixed; top: calc(env(safe-area-inset-top, 14px) + 14px); left: 50%;
+  transform: translateX(-50%) translateY(-20px); opacity: 0; pointer-events: none;
+  background: rgba(16,185,129,0.95); color: #fff; font-size: 12.5px; font-weight: 700;
+  padding: 9px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  transition: .25s ease; z-index: 120; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.err { background: rgba(239,68,68,0.95); }
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <h1>HyperFOD</h1>
+      <p>by ngdnguyen • Lối tắt vân tay HyperOS • No LSPosed</p>
+    </div>
+    <label class="switch" title="Bật / Tắt Mod">
+      <input type="checkbox" id="swEnabled" checked />
+      <span></span>
+    </label>
+  </div>
+
+  <!-- Live Preview -->
+  <div class="card preview-card">
+    <div class="card-title">
+      <span>Xem trước trực tiếp</span>
+      <span class="pill" id="statusPill"><i class="dot"></i><span id="statusText">Đang tải...</span></span>
+    </div>
+    <div class="preview-stage">
+      <div class="preview-title" id="previewTitleBox">
+        <div class="t1" id="pvTitle">Giữ vân tay &amp; trượt chọn</div>
+        <div class="t2" id="pvSub">Chạm vào icon bên dưới để xem thử</div>
+      </div>
+      <canvas id="previewCanvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="shortcuts">Lối tắt (<span id="countBadge">0</span>)</button>
+    <button class="tab" data-tab="appearance">Bố cục &amp; Giao diện</button>
+    <button class="tab" data-tab="system">Hệ thống</button>
+  </div>
+
+  <!-- TAB 1: SHORTCUTS -->
+  <div class="pane active" id="pane-shortcuts">
+    <div class="card">
+      <div class="card-title">
+        <span>Danh sách lối tắt (tối đa 12)</span>
+        <button class="btn btn-soft" style="padding:5px 11px;font-size:12px" id="btnAdd">+ Thêm</button>
+      </div>
+      <div class="item-list" id="itemList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: APPEARANCE -->
+  <div class="pane" id="pane-appearance">
+    <div class="card">
+      <div class="card-title"><span>Kiểu bố cục (Layout)</span></div>
+      <div class="layout-grid" id="layoutGrid">
+        <button class="opt-card" data-layout="arc">
+          <div class="ot">Cung tròn cổ điển</div>
+          <div class="od">Xếp hình quạt phía trên vân tay (1–7 mục)</div>
+        </button>
+        <button class="opt-card" data-layout="ring">
+          <div class="ot">Vòng tròn đồng tâm</div>
+          <div class="od">Ôm rộng quanh vùng vân tay (3–10 mục)</div>
+        </button>
+        <button class="opt-card" data-layout="honeycomb">
+          <div class="ot">Tổ ong 2 tầng</div>
+          <div class="od">2 vòng so le, trượt mượt cho 4–12 mục</div>
+        </button>
+        <button class="opt-card" data-layout="grid">
+          <div class="ot">Lưới nổi</div>
+          <div class="od">Hàng ngang gọn gàng phía trên vân tay</div>
+        </button>
+      </div>
+
+      <div class="card-title" style="margin-top:6px"><span>Chất liệu Icon</span></div>
+      <div class="seg-row" id="iconStyleRow">
+        <button class="seg-btn" data-style="frosted">Kính mờ</button>
+        <button class="seg-btn" data-style="circle">Tròn</button>
+        <button class="seg-btn" data-style="squircle">Bo góc</button>
+        <button class="seg-btn" data-style="raw">Icon gốc</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Thời gian ấn giữ</span>
+        <span class="pill" style="padding:3px 9px;font-size:11px;color:#93c5fd" id="vTotalHold">Tổng: 650 ms</span>
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Độ trễ bắt đầu hiện vòng giữ (gốc: 500 ms)</span><b id="vHoldDelay">300 ms</b></div>
+        <input type="range" id="slHoldDelay" min="50" max="1200" step="25" value="300" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Thời gian vòng tải bung menu (gốc: 600 ms)</span><b id="vLoadDur">350 ms</b></div>
+        <input type="range" id="slLoadDur" min="0" max="1000" step="25" value="350" />
+      </div>
+      <div class="row-between">
+        <div><div class="lbl">Giữ nhanh cả khi đang mở app</div><div class="sub">Gốc HyperOS bắt giữ 1000ms khi mở lại app</div></div>
+        <label class="switch sm"><input type="checkbox" id="swSameDelay" checked /><span></span></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Kích thước &amp; Vị trí</span></div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Kích thước icon</span><b id="vIconSize">56 dp</b></div>
+        <input type="range" id="slIconSize" min="36" max="80" step="2" value="56" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Bán kính vòng trong</span><b id="vRadius">114 dp</b></div>
+        <input type="range" id="slRadius" min="72" max="200" step="2" value="114" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Bán kính vòng ngoài (Tổ ong)</span><b id="vOuter">184 dp</b></div>
+        <input type="range" id="slOuter" min="120" max="260" step="2" value="184" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Góc mở tối đa</span><b id="vSpread">180°</b></div>
+        <input type="range" id="slSpread" min="90" max="320" step="5" value="180" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Phóng to khi chọn</span><b id="vScale">1.24x</b></div>
+        <input type="range" id="slScale" min="1.05" max="1.50" step="0.02" value="1.24" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Hiệu ứng &amp; Hiển thị</span></div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Độ mờ nền (Blur)</span><b id="vBlur">100%</b></div>
+        <input type="range" id="slBlur" min="0" max="100" step="5" value="100" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Độ đục kính mờ</span><b id="vFrosted">56</b></div>
+        <input type="range" id="slFrosted" min="10" max="180" step="2" value="56" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Độ sáng vòng chọn (Halo)</span><b id="vHalo">54</b></div>
+        <input type="range" id="slHalo" min="0" max="180" step="2" value="54" />
+      </div>
+      <div style="margin-bottom:10px">
+        <div class="slider-head"><span>Màu vòng sáng khi trượt chọn</span></div>
+        <div class="swatches" id="haloSwatches"></div>
+      </div>
+      <div class="row-between">
+        <div><div class="lbl">Hiện tiêu đề lối tắt</div><div class="sub">Hiển thị tên ứng dụng phía trên</div></div>
+        <label class="switch sm"><input type="checkbox" id="swTitle" checked /><span></span></label>
+      </div>
+      <div class="row-between">
+        <div><div class="lbl">Hiện phụ đề</div><div class="sub">Dòng mô tả nhỏ bên dưới tiêu đề</div></div>
+        <label class="switch sm"><input type="checkbox" id="swSub" checked /><span></span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SYSTEM -->
+  <div class="pane" id="pane-system">
+    <div class="card">
+      <div class="card-title">
+        <span>Cập nhật (GitHub Release)</span>
+        <button class="btn btn-soft" style="padding:4px 10px;font-size:11px" id="btnCheckUpdate">Kiểm tra ngay</button>
+      </div>
+      <div id="updateStatusBox" style="font-size:12.5px;line-height:1.65;color:var(--muted)">
+        Phiên bản hiện tại: <b id="curVerText">v1.2.0</b> • Tác giả: <b>ngdnguyen</b><br>
+        Repo: <code>ngdnguyen-dev/HyperFOD</code>
+      </div>
+      <div id="updateChangelogBox" class="log-box" style="display:none;margin-top:8px;max-height:130px"></div>
+      <button class="btn btn-primary" id="btnDoUpdate" style="display:none;margin-top:10px">Tải &amp; Cài đặt bản cập nhật mới</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Trạng thái Module</span><button class="btn btn-soft" style="padding:4px 10px;font-size:11px" id="btnRefreshStatus">Kiểm tra</button></div>
+      <div id="sysStatusBody" style="font-size:12.5px;line-height:1.7;color:var(--muted)">Đang kiểm tra...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Hành động nhanh</span></div>
+      <div class="btn-row" style="margin-bottom:8px">
+        <button class="btn btn-soft" id="btnCompileSysUI">Tối ưu AOT (speed)</button>
+        <button class="btn btn-soft" id="btnRestartSysUI">Khởi động lại SystemUI</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:8px">
+        <button class="btn btn-soft" id="btnExport">Sao chép JSON</button>
+        <button class="btn btn-soft" id="btnImport">Nhập JSON</button>
+      </div>
+      <button class="btn btn-danger" style="width:100%" id="btnReset">Khôi phục mặc định</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Nhật ký (Logcat)</span><button class="btn btn-soft" style="padding:4px 10px;font-size:11px" id="btnLoadLogs">Tải log</button></div>
+      <div class="log-box" id="logBox">Nhấn "Tải log" để xem lịch sử khởi chạy lối tắt...</div>
+    </div>
+  </div>
+</div>
+
+<!-- Sticky Apply Bar -->
+<div class="fab-bar">
+  <div class="fab-inner">
+    <button class="btn btn-primary" id="btnSave">Lưu &amp; Áp dụng ngay (Không cần Reboot)</button>
+  </div>
+</div>
+
+<!-- Add / Edit Shortcut Modal -->
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Thêm lối tắt mới</h3>
+      <button class="icon-btn" id="btnCloseModal">✕</button>
+    </div>
+
+    <div class="tabs" style="margin-bottom:10px" id="modalModeTabs">
+      <button class="tab active" data-mm="preset">Tích hợp</button>
+      <button class="tab" data-mm="app">Chọn App</button>
+      <button class="tab" data-mm="advanced">Tuỳ chỉnh</button>
+    </div>
+
+    <!-- Preset Picker -->
+    <div id="mm-preset">
+      <div class="preset-grid" id="presetGrid"></div>
+    </div>
+
+    <!-- App Picker -->
+    <div id="mm-app" style="display:none">
+      <div class="field" style="margin-bottom:6px">
+        <input type="text" id="appSearch" placeholder="Tìm theo tên (Việt / Trung / Anh) hoặc package..." />
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:11.5px;color:var(--muted)">
+        <span id="appCountInfo">Đang tải...</span>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+          <input type="checkbox" id="chkAllApps" style="width:auto;margin:0" />
+          <span>Hiện cả app hệ thống / ẩn</span>
+        </label>
+      </div>
+      <div class="app-picker-list" id="appPickerList" style="max-height:260px">
+        <div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Đang quét danh sách ứng dụng...</div>
+      </div>
+    </div>
+
+    <!-- Form Fields -->
+    <div id="mm-form" style="margin-top:10px">
+      <div class="field">
+        <label>Loại lối tắt</label>
+        <select id="fType">
+          <option value="app">Mở ứng dụng (Package)</option>
+          <option value="activity">Mở màn hình cụ thể (Activity)</option>
+          <option value="uri">Mở liên kết / Deep Link (URI / Intent)</option>
+          <option value="builtin">Chức năng hệ thống tích hợp</option>
+        </select>
+      </div>
+      <div class="field" id="wrapAction" style="display:none">
+        <label>Chức năng tích hợp</label>
+        <select id="fAction"></select>
+      </div>
+      <div class="field">
+        <label>Tên hiển thị (Tiêu đề)</label>
+        <input type="text" id="fTitle" placeholder="VD: Quét QR Zalo / Đèn pin" />
+      </div>
+      <div class="field">
+        <label>Phụ đề (tuỳ chọn)</label>
+        <input type="text" id="fSub" placeholder="VD: Mở nhanh" />
+      </div>
+      <div class="field" id="wrapPkg">
+        <label>Tên gói (Package Name)</label>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="fPkg" placeholder="vd: com.zing.zalo" />
+          <button class="btn btn-soft" style="padding:0 10px;font-size:11.5px;white-space:nowrap" id="btnScanAct">Quét Activity</button>
+        </div>
+      </div>
+      <div class="field" id="wrapAct" style="display:none">
+        <label>Activity Class (tuỳ chọn)</label>
+        <input type="text" id="fAct" placeholder="vd: .ui.ScanQRActivity" />
+        <div id="actListBox" class="app-picker-list" style="display:none;margin-top:6px;max-height:130px"></div>
+      </div>
+      <div class="field" id="wrapUri" style="display:none">
+        <label>Intent Data URI / Deep Link</label>
+        <input type="text" id="fUri" placeholder="vd: https://... hoặc tel:09... hoặc intent:#Intent;..." />
+      </div>
+      <div class="field">
+        <label>Kiểu biểu tượng</label>
+        <select id="fIconMode">
+          <option value="auto">Tự động (Lấy icon thật của App)</option>
+          <option value="vector">Icon Vector màu sắc</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Màu nhấn (cho icon Vector / Preview)</label>
+        <div class="swatches" id="itemColorSwatches"></div>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn-soft" id="btnCancelEdit">Huỷ</button>
+        <button class="btn btn-primary" id="btnConfirmEdit">Lưu lối tắt</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var HELPER = '/data/adb/modules/hyperfod/bin/hyperfod_helper.sh';
+  var HAS_KSU = (typeof window.ksu !== 'undefined' && typeof window.ksu.exec === 'function');
+  var _cbSeq = 0;
+
+  function ksuExec(cmd) {
+    if (!HAS_KSU) return Promise.resolve({ errno: -1, stdout: '', stderr: 'NO_KSU' });
+    return new Promise(function(resolve) {
+      var cb = '_ho_cb_' + (++_cbSeq) + '_' + Date.now();
+      var done = false;
+      var timer = setTimeout(function() {
+        if (done) return; done = true;
+        try { delete window[cb]; } catch (e) {}
+        resolve({ errno: -2, stdout: '', stderr: 'TIMEOUT' });
+      }, 12000);
+      window[cb] = function(errno, stdout, stderr) {
+        if (done) return; done = true; clearTimeout(timer);
+        try { delete window[cb]; } catch (e) {}
+        resolve({ errno: errno, stdout: stdout || '', stderr: stderr || '' });
+      };
+      try { window.ksu.exec(cmd, '{}', cb); }
+      catch (e) {
+        done = true; clearTimeout(timer);
+        try { delete window[cb]; } catch (_) {}
+        resolve({ errno: -1, stdout: '', stderr: String(e) });
+      }
+    });
+  }
+
+  function toBase64Utf8(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+
+  function fromBase64Utf8(b64) {
+    try { return decodeURIComponent(escape(atob(b64))); }
+    catch (e) { try { return atob(b64); } catch (_) { return ''; } }
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  var toastTimer = null;
+  function toast(msg, isErr) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+  }
+
+  var BUILTINS = [
+    { action: 'xiaomi_qr', title: 'Quét mã QR', sub: 'Máy quét Xiaomi', glyph: 'QR', color: '#3B82F6' },
+    { action: 'flashlight', title: 'Đèn pin', sub: 'Bật / Tắt nhanh', glyph: '⚡', color: '#F59E0B' },
+    { action: 'search', title: 'Tìm kiếm', sub: 'Tìm kiếm nhanh', glyph: '🔍', color: '#10B981' },
+    { action: 'camera', title: 'Máy ảnh', sub: 'Chụp nhanh', glyph: '📷', color: '#EC4899' },
+    { action: 'video', title: 'Quay video', sub: 'Camera quay phim', glyph: '🎥', color: '#F43F5E' },
+    { action: 'calendar', title: 'Thêm sự kiện', sub: 'Lịch', glyph: '📅', color: '#8B5CF6' },
+    { action: 'screenshot', title: 'Chụp màn hình', sub: 'Tự chụp sau 0.4s', glyph: '✂', color: '#06B6D4' },
+    { action: 'ringer_toggle', title: 'Chế độ chuông', sub: 'Chuông / Rung / Im', glyph: '🔔', color: '#EAB308' },
+    { action: 'media_play_pause', title: 'Phát / Dừng nhạc', sub: 'Điều khiển Media', glyph: '⏯', color: '#22C55E' },
+    { action: 'media_next', title: 'Bài tiếp theo', sub: 'Chuyển nhạc', glyph: '⏭', color: '#14B8A6' },
+    { action: 'calculator', title: 'Máy tính', sub: 'Tính toán nhanh', glyph: '±', color: '#F97316' },
+    { action: 'notes', title: 'Ghi chú', sub: 'Tạo ghi chú mới', glyph: '📝', color: '#FB923C' },
+    { action: 'clock', title: 'Đồng hồ', sub: 'Báo thức / Hẹn giờ', glyph: '⏰', color: '#6366F1' },
+    { action: 'settings', title: 'Cài đặt', sub: 'Cài đặt hệ thống', glyph: '⚙', color: '#64748B' },
+    { action: 'wifi_settings', title: 'Wi-Fi', sub: 'Cài đặt mạng', glyph: '📶', color: '#0EA5E9' }
+  ];
+
+  var FRIENDLY_NAMES = {
+    'com.zing.zalo': 'Zalo',
+    'com.facebook.orca': 'Messenger',
+    'com.facebook.katana': 'Facebook',
+    'com.ss.android.ugc.trill': 'TikTok',
+    'com.zhiliaoapp.musically': 'TikTok',
+    'com.google.android.youtube': 'YouTube',
+    'com.android.chrome': 'Chrome',
+    'com.mservice.momotransfer': 'MoMo',
+    'vn.com.techcombank.bb.app': 'Techcombank',
+    'com.VCB': 'VCB Digibank',
+    'com.mbmobile': 'MB Bank',
+    'com.vnpay.bidv': 'BIDV SmartBanking',
+    'com.vnpay.Agribank3g': 'Agribank Plus',
+    'com.vietinbank.ipay': 'VietinBank iPay',
+    'vn.tpb.mb.gprsandroid': 'TPBank',
+    'com.shopee.vn': 'Shopee',
+    'com.grabtaxi.passenger': 'Grab',
+    'com.android.camera': 'Máy ảnh',
+    'com.miui.gallery': 'Thư viện',
+    'com.miui.calculator': 'Máy tính',
+    'com.miui.notes': 'Ghi chú',
+    'com.android.deskclock': 'Đồng hồ',
+    'com.android.settings': 'Cài đặt',
+    'com.xiaomi.scanner': 'Máy quét QR',
+    'org.telegram.messenger': 'Telegram',
+    'com.spotify.music': 'Spotify',
+    'com.google.android.apps.maps': 'Google Maps',
+    'com.google.android.gm': 'Gmail',
+    'com.google.android.googlequicksearchbox': 'Google'
+  };
+
+  var COLORS = ['#3B82F6','#6366F1','#8B5CF6','#EC4899','#EF4444','#F59E0B','#10B981','#06B6D4','#FFFFFF'];
+  var HALO_COLORS = ['#FFFFFF','#60A5FA','#A78BFA','#34D399','#FBBF24','#F472B6','#38BDF8'];
+
+  var DEFAULT_CFG = {
+    enabled: true, layout: 'arc', iconStyle: 'frosted',
+    iconSizeDp: 56, circleRadiusDp: 114, outerRadiusDp: 184,
+    spreadAngle: 180, selectScale: 1.24, blurRatio: 1.0,
+    haloAlpha: 54, haloColor: '#FFFFFF', frostedAlpha: 56,
+    showTitle: true, showSubtitle: true,
+    holdDelayMs: 300, loadingDurationMs: 350, sameDelayInApp: true,
+    items: [
+      { id:'qr', enabled:true, type:'builtin', action:'xiaomi_qr', title:'Quét mã QR', subtitle:'Máy quét Xiaomi', pkg:'', activity:'', uri:'', iconMode:'vector', iconColor:'#3B82F6' },
+      { id:'flashlight', enabled:true, type:'builtin', action:'flashlight', title:'Đèn pin', subtitle:'Bật / Tắt nhanh', pkg:'', activity:'', uri:'', iconMode:'vector', iconColor:'#F59E0B' },
+      { id:'search', enabled:true, type:'builtin', action:'search', title:'Tìm kiếm', subtitle:'Tìm kiếm nhanh', pkg:'', activity:'', uri:'', iconMode:'vector', iconColor:'#10B981' },
+      { id:'camera', enabled:true, type:'builtin', action:'camera', title:'Máy ảnh', subtitle:'Chụp nhanh', pkg:'', activity:'', uri:'', iconMode:'vector', iconColor:'#EC4899' },
+      { id:'calendar', enabled:true, type:'builtin', action:'calendar', title:'Thêm sự kiện', subtitle:'Lịch', pkg:'', activity:'', uri:'', iconMode:'vector', iconColor:'#8B5CF6' }
+    ]
+  };
+
+  var cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
+  var installedApps = null;
+  var installedAppsAll = false;
+  var editingIdx = -1;
+  var editingColor = '#3B82F6';
+  var selectedPreviewIdx = -1;
+  var previewNodes = [];
+
+  function guessName(pkg) {
+    if (FRIENDLY_NAMES[pkg]) return FRIENDLY_NAMES[pkg];
+    var parts = pkg.split('.');
+    var last = parts[parts.length - 1] || pkg;
+    if ((last === 'android' || last === 'app' || last === 'mobile' || last === 'client') && parts.length >= 2) {
+      last = parts[parts.length - 2];
+    }
+    return last.charAt(0).toUpperCase() + last.slice(1);
+  }
+
+  function itemGlyph(it) {
+    if (it.type === 'builtin') {
+      var b = BUILTINS.find(function(x) { return x.action === it.action; });
+      if (b) return b.glyph;
+    }
+    var t = (it.title || it.pkg || '★').trim();
+    return t.substring(0, 2).toUpperCase();
+  }
+
+  function typeLabel(t) {
+    if (t === 'builtin') return 'Tích hợp';
+    if (t === 'app') return 'Ứng dụng';
+    if (t === 'activity') return 'Activity';
+    if (t === 'uri') return 'URI';
+    return t;
+  }
+
+  /* ================= Render Shortcuts ================= */
+  function renderItems() {
+    var box = $('itemList');
+    var activeCnt = cfg.items.filter(function(x) { return x.enabled; }).length;
+    $('countBadge').textContent = activeCnt + '/' + cfg.items.length;
+
+    if (!cfg.items.length) {
+      box.innerHTML = '<div style="text-align:center;padding:24px 8px;color:var(--muted);font-size:13px">Chưa có lối tắt nào. Nhấn <b>+ Thêm</b> để tạo lối tắt mới!</div>';
+      drawPreview();
+      return;
+    }
+
+    box.innerHTML = '';
+    cfg.items.forEach(function(it, idx) {
+      var div = document.createElement('div');
+      div.className = 'sc-item' + (it.enabled ? '' : ' disabled');
+
+      var desc = it.type === 'builtin'
+        ? (it.subtitle || it.action)
+        : (it.uri ? it.uri : (it.pkg + (it.activity ? '/' + it.activity : '')));
+
+      div.innerHTML =
+        '<div class="sc-badge" style="background:linear-gradient(135deg,' + (it.iconColor || '#3B82F6') + ',#1e293b)">' + itemGlyph(it) + '</div>' +
+        '<div class="sc-info">' +
+          '<div class="sc-name">' + escHtml(it.title || guessName(it.pkg || 'Lối tắt')) + '</div>' +
+          '<div class="sc-meta"><span class="sc-tag">' + typeLabel(it.type) + '</span>' + escHtml(desc) + '</div>' +
+        '</div>' +
+        '<div class="sc-actions">' +
+          '<button class="icon-btn" data-act="up" title="Lên">↑</button>' +
+          '<button class="icon-btn" data-act="down" title="Xuống">↓</button>' +
+          '<button class="icon-btn" data-act="edit" title="Sửa">✎</button>' +
+          '<button class="icon-btn del" data-act="del" title="Xoá">✕</button>' +
+          '<label class="switch sm"><input type="checkbox" ' + (it.enabled ? 'checked' : '') + ' /><span></span></label>' +
+        '</div>';
+
+      div.querySelector('[data-act="up"]').onclick = function() {
+        if (idx <= 0) return;
+        var tmp = cfg.items[idx - 1]; cfg.items[idx - 1] = cfg.items[idx]; cfg.items[idx] = tmp;
+        renderItems();
+      };
+      div.querySelector('[data-act="down"]').onclick = function() {
+        if (idx >= cfg.items.length - 1) return;
+        var tmp = cfg.items[idx + 1]; cfg.items[idx + 1] = cfg.items[idx]; cfg.items[idx] = tmp;
+        renderItems();
+      };
+      div.querySelector('[data-act="edit"]').onclick = function() { openModal(idx); };
+      div.querySelector('[data-act="del"]').onclick = function() {
+        cfg.items.splice(idx, 1);
+        renderItems();
+      };
+      div.querySelector('input[type="checkbox"]').onchange = function(ev) {
+        it.enabled = ev.target.checked;
+        renderItems();
+      };
+      box.appendChild(div);
+    });
+    drawPreview();
+  }
+
+  function escHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, function(c) {
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+
+  /* ================= Render Appearance Controls ================= */
+  function syncControlsFromCfg() {
+    $('swEnabled').checked = !!cfg.enabled;
+    document.querySelectorAll('#layoutGrid .opt-card').forEach(function(el) {
+      el.classList.toggle('active', el.dataset.layout === cfg.layout);
+    });
+    document.querySelectorAll('#iconStyleRow .seg-btn').forEach(function(el) {
+      el.classList.toggle('active', el.dataset.style === cfg.iconStyle);
+    });
+    $('slIconSize').value = cfg.iconSizeDp; $('vIconSize').textContent = cfg.iconSizeDp + ' dp';
+    $('slRadius').value = cfg.circleRadiusDp; $('vRadius').textContent = cfg.circleRadiusDp + ' dp';
+    $('slOuter').value = cfg.outerRadiusDp; $('vOuter').textContent = cfg.outerRadiusDp + ' dp';
+    $('slSpread').value = cfg.spreadAngle; $('vSpread').textContent = cfg.spreadAngle + '°';
+    $('slScale').value = cfg.selectScale; $('vScale').textContent = Number(cfg.selectScale).toFixed(2) + 'x';
+    var blurPct = Math.round((cfg.blurRatio != null ? cfg.blurRatio : 1) * 100);
+    $('slBlur').value = blurPct; $('vBlur').textContent = blurPct + '%';
+    $('slFrosted').value = cfg.frostedAlpha; $('vFrosted').textContent = cfg.frostedAlpha;
+    $('slHalo').value = cfg.haloAlpha; $('vHalo').textContent = cfg.haloAlpha;
+    $('swTitle').checked = cfg.showTitle !== false;
+    $('swSub').checked = cfg.showSubtitle !== false;
+    var hd = cfg.holdDelayMs != null ? cfg.holdDelayMs : 300;
+    var ld = cfg.loadingDurationMs != null ? cfg.loadingDurationMs : 350;
+    $('slHoldDelay').value = hd; $('vHoldDelay').textContent = hd + ' ms';
+    $('slLoadDur').value = ld; $('vLoadDur').textContent = ld + ' ms';
+    $('swSameDelay').checked = cfg.sameDelayInApp !== false;
+    $('vTotalHold').textContent = 'Tổng: ' + (hd + ld) + ' ms (Gốc: 1100 ms)';
+    renderHaloSwatches();
+    drawPreview();
+  }
+
+  function renderHaloSwatches() {
+    var box = $('haloSwatches'); box.innerHTML = '';
+    HALO_COLORS.forEach(function(c) {
+      var d = document.createElement('div');
+      d.className = 'swatch' + ((cfg.haloColor || '#FFFFFF').toUpperCase() === c ? ' active' : '');
+      d.style.background = c;
+      d.onclick = function() { cfg.haloColor = c; renderHaloSwatches(); drawPreview(); };
+      box.appendChild(d);
+    });
+  }
+
+  /* ================= Live Canvas Preview ================= */
+  function drawPreview() {
+    var canvas = $('previewCanvas');
+    var rect = canvas.parentElement.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.max(260, rect.width || 320);
+    var h = Math.max(220, rect.height || 235);
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var scale = 0.56;
+    var cx = w * 0.5;
+    var cy = h - 38;
+    var itemR = Math.max(12, (cfg.iconSizeDp * 0.5) * scale);
+    var r1 = cfg.circleRadiusDp * scale;
+    var r2 = Math.max(r1 + itemR * 2.15, cfg.outerRadiusDp * scale);
+
+    // Draw fingerprint sensor circle
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(147,197,253,0.75)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.font = '600 9px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('FOD', cx, cy + 3);
+    ctx.restore();
+
+    var active = cfg.items.filter(function(x) { return x.enabled; });
+    previewNodes = [];
+    if (!active.length || !cfg.enabled) {
+      $('pvTitle').textContent = cfg.enabled ? 'Chưa có lối tắt bật' : 'Mod đang tắt (dùng mặc định Xiaomi)';
+      $('pvSub').textContent = '';
+      return;
+    }
+
+    var n = active.length;
+    var layout = cfg.layout || 'arc';
+
+    function pushArc(list, radius, spread) {
+      var cnt = list.length;
+      var step = cnt === 1 ? 60 : spread / (cnt - 1);
+      var start = cnt === 1 ? -90 : (-90 - spread * 0.5);
+      for (var i = 0; i < cnt; i++) {
+        var ang = (cnt === 1 ? -90 : start + i * step) * Math.PI / 180;
+        var x = Math.max(itemR + 8, Math.min(w - itemR - 8, cx + Math.cos(ang) * radius));
+        var y = Math.max(itemR + 36, Math.min(h - itemR - 6, cy + Math.sin(ang) * radius));
+        previewNodes.push({ item: list[i], x: x, y: y, r: itemR });
+      }
+    }
+
+    if (layout === 'honeycomb' && n > 3) {
+      var ic = n <= 5 ? 2 : (n <= 7 ? 3 : (n <= 9 ? 4 : 5));
+      var oc = n - ic;
+      pushArc(active.slice(0, ic), r1, Math.min(cfg.spreadAngle, Math.max(84, (ic - 1) * 48)));
+      pushArc(active.slice(ic), r2, Math.min(Math.max(cfg.spreadAngle, 160), Math.max(110, (oc - 1) * 38)));
+    } else if (layout === 'ring' && n >= 3) {
+      var rs = Math.min(250, Math.max(cfg.spreadAngle, n >= 6 ? 235 : 210));
+      pushArc(active, r1, rs);
+    } else if (layout === 'grid') {
+      var cols = n <= 4 ? n : (n <= 6 ? 3 : 4);
+      var rows = Math.ceil(n / cols);
+      var gx = itemR * 2.45, gy = itemR * 2.45;
+      var baseY = cy - Math.max(r1, itemR * 2.4);
+      for (var idx = 0; idx < n; idx++) {
+        var row = Math.floor(idx / cols), col = idx % cols;
+        var inRow = (row === rows - 1) ? (n - row * cols) : cols;
+        var x = cx - (inRow - 1) * gx * 0.5 + col * gx;
+        var y = baseY - row * gy;
+        x = Math.max(itemR + 8, Math.min(w - itemR - 8, x));
+        y = Math.max(itemR + 36, Math.min(h - itemR - 6, y));
+        previewNodes.push({ item: active[idx], x: x, y: y, r: itemR });
+      }
+    } else {
+      var sp = n <= 1 ? 60 : Math.min(cfg.spreadAngle, Math.max(96, (n - 1) * (n <= 4 ? 52 : 42)));
+      pushArc(active, r1, sp);
+    }
+
+    previewNodes.forEach(function(nd, idx) {
+      var isSel = (idx === selectedPreviewIdx);
+      var rr = isSel ? nd.r * cfg.selectScale : nd.r;
+
+      if (isSel) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(nd.x, nd.y, rr * 1.16, 0, Math.PI * 2);
+        ctx.fillStyle = hexToRgba(cfg.haloColor || '#FFFFFF', (cfg.haloAlpha || 54) / 255);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      var corner = cfg.iconStyle === 'squircle' ? rr * 0.52 : rr;
+      roundRect(ctx, nd.x - rr, nd.y - rr, rr * 2, rr * 2, corner);
+
+      if (cfg.iconStyle === 'frosted') {
+        var fa = (cfg.frostedAlpha || 56) / 255;
+        ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.85, fa + 0.14).toFixed(2) + ')';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Inner colored badge
+        var ir = rr * 0.66;
+        roundRect(ctx, nd.x - ir, nd.y - ir, ir * 2, ir * 2, ir * 0.48);
+        ctx.fillStyle = nd.item.iconColor || '#3B82F6';
+        ctx.fill();
+      } else {
+        ctx.fillStyle = nd.item.iconColor || '#3B82F6';
+        ctx.fill();
+        if (cfg.iconStyle !== 'raw') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 ' + Math.max(9, Math.round(rr * 0.68)) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(itemGlyph(nd.item), nd.x, nd.y + 0.5);
+      ctx.restore();
+    });
+
+    if (selectedPreviewIdx >= 0 && selectedPreviewIdx < previewNodes.length) {
+      var sel = previewNodes[selectedPreviewIdx].item;
+      $('pvTitle').textContent = cfg.showTitle ? (sel.title || guessName(sel.pkg)) : '';
+      $('pvSub').textContent = cfg.showSubtitle ? (sel.subtitle || '') : '';
+    } else {
+      $('pvTitle').textContent = cfg.showTitle ? 'Giữ vân tay & trượt chọn' : '';
+      $('pvSub').textContent = cfg.showSubtitle ? (active.length + ' lối tắt • Chạm icon để xem thử') : '';
+    }
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function hexToRgba(hex, a) {
+    var h = (hex || '#FFFFFF').replace('#', '');
+    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var r = parseInt(h.substr(0,2),16)||255, g = parseInt(h.substr(2,2),16)||255, b = parseInt(h.substr(4,2),16)||255;
+    return 'rgba('+r+','+g+','+b+','+a.toFixed(2)+')';
+  }
+
+  $('previewCanvas').addEventListener('click', function(ev) {
+    var rect = this.getBoundingClientRect();
+    var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+    var hit = -1;
+    for (var i = 0; i < previewNodes.length; i++) {
+      var d = Math.hypot(x - previewNodes[i].x, y - previewNodes[i].y);
+      if (d <= previewNodes[i].r * 1.35) { hit = i; break; }
+    }
+    selectedPreviewIdx = (hit === selectedPreviewIdx) ? -1 : hit;
+    drawPreview();
+  });
+
+  /* ================= Modal (Add / Edit) ================= */
+  function initModalStatic() {
+    var pg = $('presetGrid'); pg.innerHTML = '';
+    var sel = $('fAction'); sel.innerHTML = '';
+    BUILTINS.forEach(function(b) {
+      var opt = document.createElement('option');
+      opt.value = b.action; opt.textContent = b.title + ' (' + b.sub + ')';
+      sel.appendChild(opt);
+
+      var btn = document.createElement('button');
+      btn.className = 'preset-chip';
+      btn.innerHTML = '<div style="font-size:16px;margin-bottom:3px">' + b.glyph + '</div>' + escHtml(b.title);
+      btn.onclick = function() {
+        $('fType').value = 'builtin';
+        $('fAction').value = b.action;
+        $('fTitle').value = b.title;
+        $('fSub').value = b.sub;
+        $('fPkg').value = '';
+        $('fAct').value = '';
+        $('fUri').value = '';
+        $('fIconMode').value = 'vector';
+        editingColor = b.color;
+        updateFormVisibility();
+        renderItemColorSwatches();
+        toast('Đã chọn: ' + b.title);
+      };
+      pg.appendChild(btn);
+    });
+  }
+
+  function renderItemColorSwatches() {
+    var box = $('itemColorSwatches'); box.innerHTML = '';
+    COLORS.forEach(function(c) {
+      var d = document.createElement('div');
+      d.className = 'swatch' + ((editingColor || '').toUpperCase() === c ? ' active' : '');
+      d.style.background = c;
+      d.onclick = function() { editingColor = c; renderItemColorSwatches(); };
+      box.appendChild(d);
+    });
+  }
+
+  function updateFormVisibility() {
+    var t = $('fType').value;
+    $('wrapAction').style.display = (t === 'builtin') ? '' : 'none';
+    $('wrapPkg').style.display = (t === 'builtin') ? 'none' : '';
+    $('wrapAct').style.display = (t === 'activity' || t === 'uri') ? '' : 'none';
+    $('wrapUri').style.display = (t === 'uri' || t === 'activity') ? '' : 'none';
+  }
+
+  function openModal(idx) {
+    editingIdx = idx;
+    $('actListBox').style.display = 'none';
+    if (idx >= 0) {
+      var it = cfg.items[idx];
+      $('modalTitle').textContent = 'Chỉnh sửa lối tắt';
+      $('fType').value = it.type || 'app';
+      $('fAction').value = it.action || 'xiaomi_qr';
+      $('fTitle').value = it.title || '';
+      $('fSub').value = it.subtitle || '';
+      $('fPkg').value = it.pkg || '';
+      $('fAct').value = it.activity || '';
+      $('fUri').value = it.uri || '';
+      $('fIconMode').value = it.iconMode || 'auto';
+      editingColor = it.iconColor || '#3B82F6';
+      switchModalMode('advanced');
+    } else {
+      if (cfg.items.length >= 12) { toast('Tối đa 12 lối tắt!', true); return; }
+      $('modalTitle').textContent = 'Thêm lối tắt mới';
+      $('fType').value = 'app';
+      $('fTitle').value = '';
+      $('fSub').value = '';
+      $('fPkg').value = '';
+      $('fAct').value = '';
+      $('fUri').value = '';
+      $('fIconMode').value = 'auto';
+      editingColor = '#3B82F6';
+      switchModalMode('preset');
+    }
+    updateFormVisibility();
+    renderItemColorSwatches();
+    $('editModal').classList.add('open');
+  }
+
+  function closeModal() { $('editModal').classList.remove('open'); }
+
+  function switchModalMode(mode) {
+    document.querySelectorAll('#modalModeTabs .tab').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.mm === mode);
+    });
+    $('mm-preset').style.display = (mode === 'preset') ? '' : 'none';
+    $('mm-app').style.display = (mode === 'app') ? '' : 'none';
+    if (mode === 'app') loadInstalledApps();
+  }
+
+  async function loadInstalledApps(forceAll) {
+    var wantAll = (forceAll !== undefined) ? !!forceAll : $('chkAllApps').checked;
+    if (installedApps && installedAppsAll === wantAll) { renderAppList($('appSearch').value); return; }
+    $('appCountInfo').textContent = 'Đang quét...';
+    $('appPickerList').innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Đang quét ứng dụng &amp; tên hiển thị thật...</div>';
+    var res = await ksuExec('sh ' + HELPER + ' list_apps' + (wantAll ? ' all' : ''));
+    var seen = {};
+    var arr = [];
+    if (res.errno === 0 && res.stdout) {
+      res.stdout.split('\n').forEach(function(line) {
+        line = line.trim();
+        if (!line) return;
+        if (line.indexOf('|') >= 0) {
+          var cols = line.split('|');
+          var pkg = cols[0] || '', act = cols[1] || '', lbl = cols[2] || guessName(pkg), isL = cols[3] !== '0';
+          var key = pkg + '|' + act;
+          if (!pkg || seen[key]) return;
+          seen[key] = true;
+          arr.push({ pkg: pkg, act: act, name: lbl, isLauncher: isL });
+        } else if (line.indexOf('/') >= 0) {
+          var p = line.split('/');
+          var pkg2 = p[0], act2 = p[1] || '';
+          var key2 = pkg2 + '|' + act2;
+          if (seen[key2]) return;
+          seen[key2] = true;
+          arr.push({ pkg: pkg2, act: act2, name: guessName(pkg2), isLauncher: true });
+        }
+      });
+    } else {
+      Object.keys(FRIENDLY_NAMES).forEach(function(pkg) {
+        arr.push({ pkg: pkg, act: '', name: FRIENDLY_NAMES[pkg], isLauncher: true });
+      });
+    }
+    arr.sort(function(a, b) {
+      if (a.isLauncher !== b.isLauncher) return a.isLauncher ? -1 : 1;
+      return a.name.localeCompare(b.name, 'vi');
+    });
+    installedApps = arr;
+    installedAppsAll = wantAll;
+    renderAppList($('appSearch').value);
+  }
+
+  function renderAppList(q) {
+    var box = $('appPickerList');
+    var kw = (q || '').trim().toLowerCase();
+    var all = installedApps || [];
+    var list = all.filter(function(a) {
+      return !kw || a.name.toLowerCase().indexOf(kw) >= 0 || a.pkg.toLowerCase().indexOf(kw) >= 0;
+    });
+    $('appCountInfo').textContent = 'Hiển thị ' + list.length + ' / ' + all.length + ' ứng dụng';
+    if (!list.length) {
+      box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Không tìm thấy ứng dụng phù hợp</div>';
+      return;
+    }
+    box.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    list.forEach(function(a) {
+      var row = document.createElement('div');
+      row.className = 'app-row';
+      var tag = a.isLauncher ? '' : '<span class="sc-tag" style="background:rgba(148,163,184,0.2);color:#cbd5e1">Hệ thống</span>';
+      row.innerHTML = '<div class="an">' + tag + escHtml(a.name) + '</div><div class="ap">' + escHtml(a.pkg) + '</div>';
+      row.onclick = function() {
+        var useAct = !!a.act && a.pkg === 'com.android.contacts';
+        $('fType').value = useAct ? 'activity' : 'app';
+        $('fTitle').value = a.name;
+        $('fSub').value = '';
+        $('fPkg').value = a.pkg;
+        $('fAct').value = a.act || '';
+        $('fUri').value = '';
+        $('fIconMode').value = 'auto';
+        updateFormVisibility();
+        toast('Đã chọn: ' + a.name);
+      };
+      frag.appendChild(row);
+    });
+    box.appendChild(frag);
+  }
+
+  /* ================= Backend Sync ================= */
+  async function loadConfig() {
+    var res = await ksuExec('sh ' + HELPER + ' get_config');
+    if (res.errno === 0 && res.stdout && res.stdout.trim().startsWith('{')) {
+      try {
+        var parsed = JSON.parse(res.stdout.trim());
+        cfg = Object.assign({}, DEFAULT_CFG, parsed);
+        if (!Array.isArray(cfg.items)) cfg.items = [];
+      } catch (e) {
+        toast('Config lỗi, dùng mặc định', true);
+      }
+    }
+    syncControlsFromCfg();
+    renderItems();
+    refreshStatus();
+  }
+
+  async function saveConfig() {
+    var b64 = toBase64Utf8(JSON.stringify(cfg));
+    if (!HAS_KSU) {
+      toast('Chế độ xem thử (không có KSU bridge)', true);
+      return;
+    }
+    var res = await ksuExec("sh " + HELPER + " save_config '" + b64 + "'");
+    if (res.errno === 0 && res.stdout.indexOf('OK') >= 0) {
+      toast('Đã lưu & áp dụng ngay! Thử giữ vân tay mở khoá nhé');
+      refreshStatus();
+    } else {
+      toast('Lỗi lưu: ' + (res.stderr || res.stdout), true);
+    }
+  }
+
+  async function refreshStatus() {
+    var pill = $('statusPill'), st = $('statusText'), body = $('sysStatusBody');
+    if (!HAS_KSU) {
+      pill.classList.add('warn'); st.textContent = 'Demo Mode';
+      body.textContent = 'Đang chạy ngoài KernelSU Manager WebView.';
+      return;
+    }
+    var res = await ksuExec('sh ' + HELPER + ' status');
+    try {
+      var d = JSON.parse(res.stdout.trim());
+      if (d.mounted) {
+        pill.classList.remove('warn');
+        st.textContent = d.synced ? 'Hoạt động • Hot Reload' : 'Đã mount';
+      } else {
+        pill.classList.add('warn');
+        st.textContent = 'Cần Reboot 1 lần';
+      }
+      if (d.version) $('curVerText').textContent = d.version + ' (' + d.versionCode + ')';
+      body.innerHTML =
+        '• Mount <b>MiuiSystemUI.apk</b>: ' + (d.mounted ? '<span style="color:var(--ok)">Đã áp dụng (' + d.apkSize + ' B)</span>' : '<span style="color:var(--warn)">Chưa mount (khởi động lại máy 1 lần)</span>') + '<br>' +
+        '• Đồng bộ <b>Settings.Global</b>: ' + (d.synced ? '<span style="color:var(--ok)">Đã đồng bộ</span>' : '<span style="color:var(--warn)">Chưa lưu</span>') + '<br>' +
+        '• Biên dịch ART (Dexopt): <b>' + escHtml(d.dexopt || 'unknown') + '</b>' + (d.dexopt === 'run-from-apk' ? ' <span style="color:var(--warn)">(nên bấm Tối ưu AOT)</span>' : '') + '<br>' +
+        '• SystemUI PID: <code>' + escHtml(d.sysuiPid || 'N/A') + '</code>';
+    } catch (e) {
+      pill.classList.add('warn'); st.textContent = 'Lỗi kiểm tra';
+      body.textContent = res.stdout || res.stderr || 'Không lấy được trạng thái';
+    }
+  }
+
+  var pendingZipUrl = '';
+  async function checkForUpdate(silent) {
+    var box = $('updateStatusBox'), clBox = $('updateChangelogBox'), btnUp = $('btnDoUpdate');
+    if (!silent) box.innerHTML = 'Đang kiểm tra bản mới từ GitHub (<code>ngdnguyen-dev/HyperFOD</code>)...';
+    btnUp.style.display = 'none';
+    clBox.style.display = 'none';
+    if (!HAS_KSU) {
+      if (!silent) box.innerHTML = 'Chế độ xem thử ngoài KernelSU.';
+      return;
+    }
+    var res = await ksuExec('sh ' + HELPER + ' check_update');
+    try {
+      var d = JSON.parse((res.stdout || '').trim());
+      if (!d.ok) {
+        if (!silent) box.innerHTML = '<span style="color:var(--warn)">' + escHtml(d.error || 'Lỗi kiểm tra cập nhật') + '</span>';
+        return;
+      }
+      var r = d.remote || {};
+      var lCode = Number(d.localCode || 0);
+      var rCode = Number(r.versionCode || 0);
+      var lVer = d.localVersion || 'v1.2.0';
+      var rVer = r.version || '';
+      if (d.changelogB64) {
+        clBox.textContent = fromBase64Utf8(d.changelogB64);
+        clBox.style.display = 'block';
+      }
+      if (rCode > lCode && r.zipUrl) {
+        pendingZipUrl = r.zipUrl;
+        box.innerHTML = '<span style="color:var(--ok);font-weight:700">Có bản cập nhật mới: ' + escHtml(rVer) + '</span> (hiện tại: ' + escHtml(lVer) + ')<br>Tác giả: <b>ngdnguyen</b>';
+        btnUp.textContent = 'Tải & Cài đặt ' + rVer + ' ngay';
+        btnUp.style.display = 'inline-flex';
+        if (silent) toast('HyperFOD có bản mới ' + rVer + ' — mở tab Hệ thống để cập nhật!');
+      } else {
+        pendingZipUrl = '';
+        box.innerHTML = '<span style="color:var(--ok)">Đang dùng phiên bản mới nhất: <b>' + escHtml(lVer) + '</b></span><br>Tác giả: <b>ngdnguyen</b> • <code>ngdnguyen-dev/HyperFOD</code>';
+        if (!silent) toast('Bạn đang dùng bản mới nhất (' + lVer + ')');
+      }
+    } catch (e) {
+      if (!silent) box.innerHTML = '<span style="color:var(--warn)">Lỗi phân tích dữ liệu cập nhật.</span>';
+    }
+  }
+
+  /* ================= Event Listeners ================= */
+  document.querySelectorAll('.tabs:not(#modalModeTabs) .tab').forEach(function(btn) {
+    btn.onclick = function() {
+      document.querySelectorAll('.tabs:not(#modalModeTabs) .tab').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.pane').forEach(function(p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      $('pane-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'system') refreshStatus();
+    };
+  });
+
+  document.querySelectorAll('#modalModeTabs .tab').forEach(function(btn) {
+    btn.onclick = function() { switchModalMode(btn.dataset.mm); };
+  });
+
+  $('swEnabled').onchange = function() { cfg.enabled = this.checked; drawPreview(); };
+  $('swTitle').onchange = function() { cfg.showTitle = this.checked; drawPreview(); };
+  $('swSub').onchange = function() { cfg.showSubtitle = this.checked; drawPreview(); };
+  $('swSameDelay').onchange = function() { cfg.sameDelayInApp = this.checked; };
+
+  function updateTotalHold() {
+    var hd = Number(cfg.holdDelayMs != null ? cfg.holdDelayMs : 300);
+    var ld = Number(cfg.loadingDurationMs != null ? cfg.loadingDurationMs : 350);
+    $('vTotalHold').textContent = 'Tổng: ' + (hd + ld) + ' ms (Gốc: 1100 ms)';
+  }
+  $('slHoldDelay').oninput = function() {
+    cfg.holdDelayMs = parseInt(this.value, 10);
+    $('vHoldDelay').textContent = cfg.holdDelayMs + ' ms';
+    updateTotalHold();
+  };
+  $('slLoadDur').oninput = function() {
+    cfg.loadingDurationMs = parseInt(this.value, 10);
+    $('vLoadDur').textContent = cfg.loadingDurationMs + ' ms';
+    updateTotalHold();
+  };
+
+  document.querySelectorAll('#layoutGrid .opt-card').forEach(function(el) {
+    el.onclick = function() {
+      cfg.layout = el.dataset.layout;
+      syncControlsFromCfg();
+    };
+  });
+  document.querySelectorAll('#iconStyleRow .seg-btn').forEach(function(el) {
+    el.onclick = function() {
+      cfg.iconStyle = el.dataset.style;
+      syncControlsFromCfg();
+    };
+  });
+
+  function bindSlider(id, key, valId, suffix, transform) {
+    $(id).oninput = function() {
+      var v = parseFloat(this.value);
+      cfg[key] = transform ? transform(v) : v;
+      $(valId).textContent = (key === 'selectScale' ? v.toFixed(2) : v) + suffix;
+      drawPreview();
+    };
+  }
+  bindSlider('slIconSize', 'iconSizeDp', 'vIconSize', ' dp');
+  bindSlider('slRadius', 'circleRadiusDp', 'vRadius', ' dp');
+  bindSlider('slOuter', 'outerRadiusDp', 'vOuter', ' dp');
+  bindSlider('slSpread', 'spreadAngle', 'vSpread', '°');
+  bindSlider('slScale', 'selectScale', 'vScale', 'x');
+  bindSlider('slBlur', 'blurRatio', 'vBlur', '%', function(v) { return v / 100; });
+  bindSlider('slFrosted', 'frostedAlpha', 'vFrosted', '');
+  bindSlider('slHalo', 'haloAlpha', 'vHalo', '');
+
+  $('btnAdd').onclick = function() { openModal(-1); };
+  $('btnCloseModal').onclick = closeModal;
+  $('btnCancelEdit').onclick = closeModal;
+  $('fType').onchange = updateFormVisibility;
+  $('appSearch').oninput = function() { renderAppList(this.value); };
+  $('chkAllApps').onchange = function() { loadInstalledApps(this.checked); };
+
+  $('btnScanAct').onclick = async function() {
+    var pkg = $('fPkg').value.trim();
+    if (!pkg) { toast('Nhập tên gói (package) trước!', true); return; }
+    $('fType').value = 'activity';
+    updateFormVisibility();
+    var box = $('actListBox');
+    box.style.display = 'block';
+    box.innerHTML = '<div style="padding:10px;color:var(--muted);font-size:11.5px">Đang quét Activity của ' + escHtml(pkg) + '...</div>';
+    var res = await ksuExec("sh " + HELPER + " list_activities '" + pkg.replace(/[^a-zA-Z0-9_.]/g,'') + "'");
+    var lines = (res.stdout || '').split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+    if (!lines.length) {
+      box.innerHTML = '<div style="padding:10px;color:var(--muted);font-size:11.5px">Không tìm thấy Activity nào.</div>';
+      return;
+    }
+    box.innerHTML = '';
+    lines.forEach(function(l) {
+      var act = l.indexOf('/') >= 0 ? l.split('/')[1] : l;
+      var r = document.createElement('div');
+      r.className = 'app-row';
+      r.innerHTML = '<div class="ap" style="color:var(--text)">' + escHtml(act) + '</div>';
+      r.onclick = function() { $('fAct').value = act; box.style.display = 'none'; toast('Đã chọn Activity'); };
+      box.appendChild(r);
+    });
+  };
+
+  $('btnConfirmEdit').onclick = function() {
+    var t = $('fType').value;
+    var entry = {
+      id: (editingIdx >= 0 && cfg.items[editingIdx].id) ? cfg.items[editingIdx].id : ('sc_' + Date.now()),
+      enabled: (editingIdx >= 0) ? cfg.items[editingIdx].enabled : true,
+      type: t,
+      action: t === 'builtin' ? $('fAction').value : '',
+      title: $('fTitle').value.trim(),
+      subtitle: $('fSub').value.trim(),
+      pkg: $('fPkg').value.trim(),
+      activity: $('fAct').value.trim(),
+      uri: $('fUri').value.trim(),
+      iconMode: $('fIconMode').value,
+      iconColor: editingColor
+    };
+    if (t === 'app' && !entry.pkg) { toast('Vui lòng chọn hoặc nhập Package!', true); return; }
+    if (t === 'activity' && (!entry.pkg || !entry.activity)) { toast('Cần nhập Package và Activity!', true); return; }
+    if (t === 'uri' && !entry.uri) { toast('Vui lòng nhập URI / Deep Link!', true); return; }
+    if (!entry.title) {
+      if (t === 'builtin') {
+        var b = BUILTINS.find(function(x) { return x.action === entry.action; });
+        entry.title = b ? b.title : entry.action;
+      } else {
+        entry.title = guessName(entry.pkg || 'Lối tắt');
+      }
+    }
+    if (editingIdx >= 0) cfg.items[editingIdx] = entry;
+    else cfg.items.push(entry);
+    closeModal();
+    renderItems();
+    toast('Đã cập nhật danh sách — nhớ bấm Lưu & Áp dụng');
+  };
+
+  $('btnSave').onclick = saveConfig;
+  $('btnRefreshStatus').onclick = refreshStatus;
+  $('btnCheckUpdate').onclick = function() { checkForUpdate(false); };
+
+  $('btnDoUpdate').onclick = async function() {
+    if (!pendingZipUrl) return;
+    if (!confirm('Tải và cài đặt bản cập nhật mới qua KernelSU?')) return;
+    var btn = $('btnDoUpdate');
+    btn.disabled = true; btn.textContent = 'Đang tải & cài đặt...';
+    var res = await ksuExec("sh " + HELPER + " self_update '" + pendingZipUrl.replace(/'/g, '') + "'");
+    btn.disabled = false;
+    if (res.errno === 0) {
+      btn.style.display = 'none';
+      $('updateStatusBox').innerHTML = '<span style="color:var(--ok);font-weight:700">Cài đặt cập nhật thành công! Hãy khởi động lại máy để áp dụng.</span>';
+      toast('Đã cài xong bản cập nhật! Hãy reboot máy');
+    } else {
+      btn.textContent = 'Thử tải & cài lại';
+      toast('Lỗi cập nhật: ' + (res.stderr || res.stdout), true);
+    }
+  };
+
+  $('btnCompileSysUI').onclick = async function() {
+    toast('Đang tối ưu biên dịch AOT (chờ ~15 giây)...');
+    var res = await ksuExec('sh ' + HELPER + ' compile_sysui');
+    if (res.errno === 0) {
+      toast('Đã tối ưu xong! Khởi động lại SystemUI để áp dụng');
+      refreshStatus();
+    } else {
+      toast('Lỗi biên dịch AOT', true);
+    }
+  };
+
+  $('btnRestartSysUI').onclick = async function() {
+    if (!confirm('Khởi động lại SystemUI (màn hình sẽ chớp 2 giây)?')) return;
+    await ksuExec('sh ' + HELPER + ' restart_sysui');
+    toast('Đang khởi động lại SystemUI...');
+  };
+
+  $('btnReset').onclick = async function() {
+    if (!confirm('Khôi phục toàn bộ cài đặt về mặc định?')) return;
+    var res = await ksuExec('sh ' + HELPER + ' reset');
+    cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
+    if (res.errno === 0 && res.stdout.trim().startsWith('{')) {
+      try { cfg = JSON.parse(res.stdout.trim()); } catch (_) {}
+    }
+    syncControlsFromCfg();
+    renderItems();
+    toast('Đã khôi phục mặc định & áp dụng!');
+  };
+
+  $('btnExport').onclick = function() {
+    var txt = JSON.stringify(cfg, null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function() { toast('Đã sao chép JSON vào clipboard'); });
+    } else {
+      prompt('Sao chép JSON cấu hình:', txt);
+    }
+  };
+
+  $('btnImport').onclick = function() {
+    var txt = prompt('Dán JSON cấu hình vào đây:');
+    if (!txt) return;
+    try {
+      var parsed = JSON.parse(txt);
+      cfg = Object.assign({}, DEFAULT_CFG, parsed);
+      syncControlsFromCfg();
+      renderItems();
+      toast('Đã nhập JSON — bấm Lưu & Áp dụng!');
+    } catch (e) {
+      toast('JSON không hợp lệ!', true);
+    }
+  };
+
+  $('btnLoadLogs').onclick = async function() {
+    $('logBox').textContent = 'Đang tải logcat...';
+    var res = await ksuExec('sh ' + HELPER + ' logs');
+    $('logBox').textContent = (res.stdout && res.stdout.trim()) ? res.stdout.trim() : '(Chưa có log nào — hãy thử giữ vân tay mở khoá trước)';
+  };
+
+  try { if (HAS_KSU && window.ksu.fullScreen) window.ksu.fullScreen(true); } catch (_) {}
+  initModalStatic();
+  loadConfig();
+  setTimeout(function() { checkForUpdate(true); }, 1200);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+build/
+dist/
+out/
+smali_work/
+*.apk
+*.dex
+*.zip
+!module/bin/hyperfod_tool.dex
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

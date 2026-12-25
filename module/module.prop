@@ -1,0 +1,7 @@
+id=hyperfod
+name=HyperFOD
+version=v1.2.0
+versionCode=120
+author=ngdnguyen
+description=Tuỳ biến lối tắt khi giữ vân tay mở khoá cho HyperOS 4 (không cần LSPosed), có WebUI chỉnh trực tiếp, chỉnh thời gian giữ & tự kiểm tra cập nhật.
+updateJson=https://raw.githubusercontent.com/ngdnguyen-dev/HyperFOD/main/update.json
