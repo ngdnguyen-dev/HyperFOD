@@ -1,11 +1,13 @@
 build/
+build_v2/
+build_test_dexlib/
 dist/
 out/
 smali_work/
 *.apk
 *.dex
 *.zip
-!module/bin/hyperfod_tool.dex
+module/webroot/icons/
 __pycache__/
 *.pyc
 .DS_Store

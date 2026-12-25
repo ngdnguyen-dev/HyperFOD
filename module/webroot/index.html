@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>HyperFOD — ngdnguyen</title>
+<title>HyperFOD v2.0 — ngdnguyen</title>
 <style>
 :root {
-  --bg: #0a0d14;
+  --bg: #090c13;
   --surface: rgba(255,255,255,0.055);
-  --surface-2: rgba(255,255,255,0.085);
+  --surface-2: rgba(255,255,255,0.088);
   --border: rgba(255,255,255,0.10);
   --border-hi: rgba(255,255,255,0.22);
   --text: #f3f6fc;
@@ -32,20 +32,16 @@ html, body {
   overscroll-behavior: none;
 }
 .app {
-  max-width: 540px;
-  margin: 0 auto;
+  max-width: 540px; margin: 0 auto;
   padding: calc(env(safe-area-inset-top, 16px) + 14px) 14px calc(env(safe-area-inset-bottom, 20px) + 92px);
 }
-.header {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 14px;
-}
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .brand h1 {
-  margin: 0; font-size: 21px; font-weight: 750; letter-spacing: -0.3px;
+  margin: 0; font-size: 21px; font-weight: 780; letter-spacing: -0.3px;
   background: linear-gradient(135deg, #fff 0%, #93c5fd 100%);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
-.brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.brand p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
 .pill {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 11px; font-weight: 600; padding: 5px 10px;
@@ -55,10 +51,22 @@ html, body {
 .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
 .pill.warn .dot { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
 
-/* Toggle Switch */
-.switch {
-  position: relative; width: 48px; height: 28px; flex-shrink: 0;
+/* Profiles Bar */
+.profiles-bar {
+  display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 8px;
+  margin-bottom: 6px; scrollbar-width: none;
 }
+.profiles-bar::-webkit-scrollbar { display: none; }
+.prof-chip {
+  flex-shrink: 0; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 650;
+  cursor: pointer; transition: .16s;
+}
+.prof-chip.active { background: rgba(59,130,246,0.24); border-color: var(--accent); color: #fff; }
+.prof-chip.add { border-style: dashed; color: #93c5fd; }
+
+/* Toggle Switch */
+.switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
 .switch input { opacity: 0; width: 0; height: 0; }
 .switch span {
   position: absolute; inset: 0; border-radius: 999px; cursor: pointer;
@@ -77,30 +85,24 @@ html, body {
 
 /* Card */
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px;
-  margin-bottom: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
   backdrop-filter: blur(18px);
 }
 .card-title {
   display: flex; align-items: center; justify-content: space-between;
-  font-size: 13px; font-weight: 700; color: #dbeafe; margin-bottom: 10px;
+  font-size: 12.5px; font-weight: 700; color: #dbeafe; margin-bottom: 10px;
   text-transform: uppercase; letter-spacing: 0.4px;
 }
 
 /* Preview Stage */
 .preview-card { padding: 12px; }
 .preview-stage {
-  position: relative; width: 100%; height: 235px; border-radius: 14px;
-  overflow: hidden;
+  position: relative; width: 100%; height: 238px; border-radius: 14px; overflow: hidden;
   background: radial-gradient(circle at 50% 82%, rgba(59,130,246,0.22), rgba(15,23,42,0.92) 70%);
   border: 1px solid rgba(255,255,255,0.08);
 }
-.preview-title {
-  position: absolute; top: 10px; left: 0; right: 0; text-align: center; pointer-events: none;
-}
+.preview-title { position: absolute; top: 10px; left: 0; right: 0; text-align: center; pointer-events: none; }
 .preview-title .t1 { font-size: 14px; font-weight: 700; color: #fff; }
 .preview-title .t2 { font-size: 11px; color: rgba(255,255,255,0.68); margin-top: 1px; }
 #previewCanvas { width: 100%; height: 100%; display: block; }
@@ -111,9 +113,10 @@ html, body {
   background: rgba(255,255,255,0.04); border: 1px solid var(--border);
   border-radius: 14px; padding: 4px; margin-bottom: 12px;
 }
+.tabs.four { grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .tab {
   border: none; background: transparent; color: var(--muted);
-  font-size: 13px; font-weight: 650; padding: 9px 6px; border-radius: 10px;
+  font-size: 12.5px; font-weight: 650; padding: 9px 4px; border-radius: 10px;
   cursor: pointer; transition: .18s;
 }
 .tab.active {
@@ -128,15 +131,16 @@ html, body {
 .sc-item {
   display: flex; align-items: center; gap: 10px;
   background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-  border-radius: 14px; padding: 10px 10px; transition: .15s;
+  border-radius: 14px; padding: 10px; transition: .15s;
 }
-.sc-item.disabled { opacity: 0.48; }
+.sc-item.disabled { opacity: 0.45; }
 .sc-badge {
-  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
   font-weight: 800; font-size: 15px; color: #fff;
-  box-shadow: inset 0 1px 1px rgba(255,255,255,0.35);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.3);
 }
+.sc-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sc-info { flex: 1; min-width: 0; }
 .sc-name { font-size: 14px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sc-meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
@@ -144,6 +148,8 @@ html, body {
   display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 6px;
   background: rgba(59,130,246,0.18); color: #93c5fd; margin-right: 4px; font-weight: 600;
 }
+.sc-tag.shell { background: rgba(245,158,11,0.2); color: #fcd34d; }
+.sc-tag.shortcut { background: rgba(16,185,129,0.2); color: #6ee7b7; }
 .sc-actions { display: flex; align-items: center; gap: 4px; }
 .icon-btn {
   width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
@@ -169,15 +175,13 @@ html, body {
 .layout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .opt-card {
   background: rgba(255,255,255,0.035); border: 1.5px solid var(--border);
-  border-radius: 14px; padding: 11px; cursor: pointer; text-align: left; transition: .18s;
-  color: var(--text);
+  border-radius: 14px; padding: 11px; cursor: pointer; text-align: left; transition: .18s; color: var(--text);
 }
 .opt-card.active {
-  border-color: var(--accent);
-  background: rgba(59,130,246,0.14);
+  border-color: var(--accent); background: rgba(59,130,246,0.14);
   box-shadow: 0 0 0 1px rgba(59,130,246,0.35);
 }
-.opt-card .ot { font-size: 13px; font-weight: 700; margin-top: 4px; }
+.opt-card .ot { font-size: 13px; font-weight: 700; }
 .opt-card .od { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
 .seg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -192,9 +196,7 @@ html, body {
 .slider-row:last-child { margin-bottom: 0; }
 .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
 .slider-head b { color: #93c5fd; font-variant-numeric: tabular-nums; }
-input[type=range] {
-  width: 100%; accent-color: var(--accent); height: 5px; cursor: pointer;
-}
+input[type=range] { width: 100%; accent-color: var(--accent); height: 5px; cursor: pointer; }
 .row-between {
   display: flex; align-items: center; justify-content: space-between;
   padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -203,7 +205,6 @@ input[type=range] {
 .row-between .lbl { font-size: 13px; font-weight: 600; }
 .row-between .sub { font-size: 11px; color: var(--muted); }
 
-/* Color Swatches */
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .swatch {
   width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
@@ -215,27 +216,23 @@ input[type=range] {
 .fab-bar {
   position: fixed; left: 0; right: 0; bottom: 0;
   padding: 10px 14px calc(env(safe-area-inset-bottom, 14px) + 10px);
-  background: linear-gradient(to top, rgba(10,13,20,0.98) 65%, transparent);
+  background: linear-gradient(to top, rgba(9,12,19,0.98) 65%, transparent);
   display: flex; justify-content: center; z-index: 40;
 }
-.fab-inner {
-  width: 100%; max-width: 540px; display: flex; gap: 8px;
-}
+.fab-inner { width: 100%; max-width: 540px; display: flex; gap: 8px; }
 
-/* Modal Sheet */
+/* Modal */
 .modal-bg {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);
+  position: fixed; inset: 0; background: rgba(0,0,0,0.74); backdrop-filter: blur(8px);
   display: none; align-items: flex-end; justify-content: center; z-index: 80;
 }
 .modal-bg.open { display: flex; }
 .modal {
-  width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+  width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
   background: #121722; border-top-left-radius: 22px; border-top-right-radius: 22px;
   border: 1px solid var(--border-hi); padding: 16px 16px calc(env(safe-area-inset-bottom, 16px) + 16px);
 }
-.modal-head {
-  display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
-}
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .modal-head h3 { margin: 0; font-size: 16px; }
 .field { margin-bottom: 10px; }
 .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
@@ -244,30 +241,38 @@ input[type=range] {
   border-radius: 10px; color: var(--text); padding: 9px 11px; font-size: 13px;
   outline: none; font-family: inherit;
 }
+.field textarea { font-family: monospace; min-height: 62px; resize: vertical; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
-.preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+.preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; max-height: 220px; overflow-y: auto; }
 .preset-chip {
   border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text);
-  border-radius: 11px; padding: 9px 6px; font-size: 11.5px; font-weight: 600;
+  border-radius: 11px; padding: 8px 5px; font-size: 11px; font-weight: 600;
   cursor: pointer; text-align: center;
 }
 .preset-chip:active { background: rgba(59,130,246,0.25); }
 .app-picker-list {
-  max-height: 220px; overflow-y: auto; border: 1px solid var(--border);
+  max-height: 250px; overflow-y: auto; border: 1px solid var(--border);
   border-radius: 12px; background: rgba(0,0,0,0.25);
 }
 .app-row {
-  padding: 9px 11px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer;
 }
 .app-row:hover, .app-row:active { background: rgba(59,130,246,0.2); }
-.app-row .an { font-size: 13px; font-weight: 650; }
-.app-row .ap { font-size: 11px; color: var(--muted); word-break: break-all; }
+.app-row .aico {
+  width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; overflow: hidden;
+  background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #93c5fd;
+}
+.app-row .aico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.app-row .ameta { min-width: 0; flex: 1; }
+.app-row .an { font-size: 13px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-row .ap { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Log & Toast */
 .log-box {
   background: rgba(0,0,0,0.45); border: 1px solid var(--border); border-radius: 11px;
   padding: 10px; font-family: monospace; font-size: 11px; color: #cbd5e1;
-  max-height: 180px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+  max-height: 185px; overflow: auto; white-space: pre-wrap; word-break: break-all;
 }
 .toast {
   position: fixed; top: calc(env(safe-area-inset-top, 14px) + 14px); left: 50%;
@@ -286,13 +291,16 @@ input[type=range] {
   <div class="header">
     <div class="brand">
       <h1>HyperFOD</h1>
-      <p>by ngdnguyen • Lối tắt vân tay HyperOS • No LSPosed</p>
+      <p>v2.0 Universal by ngdnguyen • No LSPosed</p>
     </div>
     <label class="switch" title="Bật / Tắt Mod">
       <input type="checkbox" id="swEnabled" checked />
       <span></span>
     </label>
   </div>
+
+  <!-- Profiles Switcher Bar -->
+  <div class="profiles-bar" id="profilesBar"></div>
 
   <!-- Live Preview -->
   <div class="card preview-card">
@@ -301,18 +309,18 @@ input[type=range] {
       <span class="pill" id="statusPill"><i class="dot"></i><span id="statusText">Đang tải...</span></span>
     </div>
     <div class="preview-stage">
-      <div class="preview-title" id="previewTitleBox">
+      <div class="preview-title">
         <div class="t1" id="pvTitle">Giữ vân tay &amp; trượt chọn</div>
-        <div class="t2" id="pvSub">Chạm vào icon bên dưới để xem thử</div>
+        <div class="t2" id="pvSub">Chạm icon bên dưới để xem thử</div>
       </div>
       <canvas id="previewCanvas"></canvas>
     </div>
   </div>
 
-  <!-- Tabs -->
+  <!-- Main Tabs -->
   <div class="tabs">
     <button class="tab active" data-tab="shortcuts">Lối tắt (<span id="countBadge">0</span>)</button>
-    <button class="tab" data-tab="appearance">Bố cục &amp; Giao diện</button>
+    <button class="tab" data-tab="appearance">Bố cục &amp; Cảm giác</button>
     <button class="tab" data-tab="system">Hệ thống</button>
   </div>
 
@@ -327,27 +335,15 @@ input[type=range] {
     </div>
   </div>
 
-  <!-- TAB 2: APPEARANCE -->
+  <!-- TAB 2: APPEARANCE & FEEL -->
   <div class="pane" id="pane-appearance">
     <div class="card">
       <div class="card-title"><span>Kiểu bố cục (Layout)</span></div>
       <div class="layout-grid" id="layoutGrid">
-        <button class="opt-card" data-layout="arc">
-          <div class="ot">Cung tròn cổ điển</div>
-          <div class="od">Xếp hình quạt phía trên vân tay (1–7 mục)</div>
-        </button>
-        <button class="opt-card" data-layout="ring">
-          <div class="ot">Vòng tròn đồng tâm</div>
-          <div class="od">Ôm rộng quanh vùng vân tay (3–10 mục)</div>
-        </button>
-        <button class="opt-card" data-layout="honeycomb">
-          <div class="ot">Tổ ong 2 tầng</div>
-          <div class="od">2 vòng so le, trượt mượt cho 4–12 mục</div>
-        </button>
-        <button class="opt-card" data-layout="grid">
-          <div class="ot">Lưới nổi</div>
-          <div class="od">Hàng ngang gọn gàng phía trên vân tay</div>
-        </button>
+        <button class="opt-card" data-layout="arc"><div class="ot">Cung tròn cổ điển</div><div class="od">Xếp hình quạt phía trên (1–7 mục)</div></button>
+        <button class="opt-card" data-layout="ring"><div class="ot">Vòng tròn đồng tâm</div><div class="od">Ôm rộng quanh vân tay (3–10 mục)</div></button>
+        <button class="opt-card" data-layout="honeycomb"><div class="ot">Tổ ong 2 tầng</div><div class="od">2 vòng so le mượt (4–12 mục)</div></button>
+        <button class="opt-card" data-layout="grid"><div class="ot">Lưới nổi</div><div class="od">Hàng ngang gọn gàng phía trên</div></button>
       </div>
 
       <div class="card-title" style="margin-top:6px"><span>Chất liệu Icon</span></div>
@@ -362,24 +358,51 @@ input[type=range] {
     <div class="card">
       <div class="card-title">
         <span>Thời gian ấn giữ</span>
-        <span class="pill" style="padding:3px 9px;font-size:11px;color:#93c5fd" id="vTotalHold">Tổng: 650 ms</span>
+        <span class="pill" style="padding:3px 9px;font-size:11px;color:#93c5fd" id="vTotalHold">Tổng: 600 ms</span>
       </div>
       <div class="slider-row">
-        <div class="slider-head"><span>Độ trễ bắt đầu hiện vòng giữ (gốc: 500 ms)</span><b id="vHoldDelay">300 ms</b></div>
-        <input type="range" id="slHoldDelay" min="50" max="1200" step="25" value="300" />
+        <div class="slider-head"><span>Độ trễ kích hoạt (gốc: 500 ms)</span><b id="vHoldDelay">280 ms</b></div>
+        <input type="range" id="slHoldDelay" min="50" max="1200" step="25" value="280" />
       </div>
       <div class="slider-row">
-        <div class="slider-head"><span>Thời gian vòng tải bung menu (gốc: 600 ms)</span><b id="vLoadDur">350 ms</b></div>
-        <input type="range" id="slLoadDur" min="0" max="1000" step="25" value="350" />
+        <div class="slider-head"><span>Thời gian vòng tải bung menu (gốc: 600 ms)</span><b id="vLoadDur">320 ms</b></div>
+        <input type="range" id="slLoadDur" min="0" max="1000" step="25" value="320" />
       </div>
       <div class="row-between">
-        <div><div class="lbl">Giữ nhanh cả khi đang mở app</div><div class="sub">Gốc HyperOS bắt giữ 1000ms khi mở lại app</div></div>
+        <div><div class="lbl">Giữ nhanh cả khi đang mở app</div><div class="sub">Bỏ giới hạn chờ 1000ms khi mở lại app</div></div>
         <label class="switch sm"><input type="checkbox" id="swSameDelay" checked /><span></span></label>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>Kích thước &amp; Vị trí</span></div>
+      <div class="card-title"><span>Cảm giác, Hiệu ứng lò xo &amp; Rung Haptic</span></div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Tốc độ bung menu (gốc: 150 ms)</span><b id="vExpandDur">150 ms</b></div>
+        <input type="range" id="slExpandDur" min="50" max="350" step="10" value="150" />
+      </div>
+      <div class="row-between" style="margin-bottom:8px">
+        <div><div class="lbl">Hiệu ứng nảy lò xo (Spring Overshoot)</div><div class="sub">Icon bung nảy mượt kiểu HyperOS / iOS</div></div>
+        <label class="switch sm"><input type="checkbox" id="swSpring" checked /><span></span></label>
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Độ nảy lò xo (Tension)</span><b id="vSpringT">1.35</b></div>
+        <input type="range" id="slSpringT" min="0.5" max="2.6" step="0.05" value="1.35" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Độ nhạy Trượt nhanh (Fast-Slide)</span><b id="vFastSlide">52 dp</b></div>
+        <input type="range" id="slFastSlide" min="22" max="140" step="2" value="52" />
+      </div>
+      <div class="card-title" style="margin-top:10px;margin-bottom:6px"><span>Cường độ rung Haptic</span></div>
+      <div class="seg-row" id="hapticRow">
+        <button class="seg-btn" data-haptic="off">Tắt</button>
+        <button class="seg-btn" data-haptic="light">Nhẹ</button>
+        <button class="seg-btn" data-haptic="medium">Vừa (Gốc)</button>
+        <button class="seg-btn" data-haptic="strong">Mạnh</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Kích thước, Vị trí &amp; Blur</span></div>
       <div class="slider-row">
         <div class="slider-head"><span>Kích thước icon</span><b id="vIconSize">56 dp</b></div>
         <input type="range" id="slIconSize" min="36" max="80" step="2" value="56" />
@@ -400,10 +423,6 @@ input[type=range] {
         <div class="slider-head"><span>Phóng to khi chọn</span><b id="vScale">1.24x</b></div>
         <input type="range" id="slScale" min="1.05" max="1.50" step="0.02" value="1.24" />
       </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>Hiệu ứng &amp; Hiển thị</span></div>
       <div class="slider-row">
         <div class="slider-head"><span>Độ mờ nền (Blur)</span><b id="vBlur">100%</b></div>
         <input type="range" id="slBlur" min="0" max="100" step="5" value="100" />
@@ -417,15 +436,15 @@ input[type=range] {
         <input type="range" id="slHalo" min="0" max="180" step="2" value="54" />
       </div>
       <div style="margin-bottom:10px">
-        <div class="slider-head"><span>Màu vòng sáng khi trượt chọn</span></div>
+        <div class="slider-head"><span>Màu vòng sáng chọn</span></div>
         <div class="swatches" id="haloSwatches"></div>
       </div>
       <div class="row-between">
-        <div><div class="lbl">Hiện tiêu đề lối tắt</div><div class="sub">Hiển thị tên ứng dụng phía trên</div></div>
+        <div><div class="lbl">Hiện tiêu đề lối tắt</div><div class="sub">Tên ứng dụng phía trên vòng</div></div>
         <label class="switch sm"><input type="checkbox" id="swTitle" checked /><span></span></label>
       </div>
       <div class="row-between">
-        <div><div class="lbl">Hiện phụ đề</div><div class="sub">Dòng mô tả nhỏ bên dưới tiêu đề</div></div>
+        <div><div class="lbl">Hiện phụ đề</div><div class="sub">Dòng mô tả nhỏ bên dưới</div></div>
         <label class="switch sm"><input type="checkbox" id="swSub" checked /><span></span></label>
       </div>
     </div>
@@ -439,11 +458,11 @@ input[type=range] {
         <button class="btn btn-soft" style="padding:4px 10px;font-size:11px" id="btnCheckUpdate">Kiểm tra ngay</button>
       </div>
       <div id="updateStatusBox" style="font-size:12.5px;line-height:1.65;color:var(--muted)">
-        Phiên bản hiện tại: <b id="curVerText">v1.2.0</b> • Tác giả: <b>ngdnguyen</b><br>
+        Phiên bản hiện tại: <b id="curVerText">v2.0.0</b> • Tác giả: <b>ngdnguyen</b><br>
         Repo: <code>ngdnguyen-dev/HyperFOD</code>
       </div>
       <div id="updateChangelogBox" class="log-box" style="display:none;margin-top:8px;max-height:130px"></div>
-      <button class="btn btn-primary" id="btnDoUpdate" style="display:none;margin-top:10px">Tải &amp; Cài đặt bản cập nhật mới</button>
+      <button class="btn btn-primary" id="btnDoUpdate" style="display:none;margin-top:10px">Tải &amp; Cài đặt bản mới</button>
     </div>
 
     <div class="card">
@@ -458,6 +477,10 @@ input[type=range] {
         <button class="btn btn-soft" id="btnRestartSysUI">Khởi động lại SystemUI</button>
       </div>
       <div class="btn-row" style="margin-bottom:8px">
+        <button class="btn btn-soft" id="btnRefreshIcons">Làm mới Icon App</button>
+        <button class="btn btn-soft" id="btnSaveProfile">Lưu thành Profile</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:8px">
         <button class="btn btn-soft" id="btnExport">Sao chép JSON</button>
         <button class="btn btn-soft" id="btnImport">Nhập JSON</button>
       </div>
@@ -465,8 +488,8 @@ input[type=range] {
     </div>
 
     <div class="card">
-      <div class="card-title"><span>Nhật ký (Logcat)</span><button class="btn btn-soft" style="padding:4px 10px;font-size:11px" id="btnLoadLogs">Tải log</button></div>
-      <div class="log-box" id="logBox">Nhấn "Tải log" để xem lịch sử khởi chạy lối tắt...</div>
+      <div class="card-title"><span>Nhật ký (Logcat &amp; Shell)</span><button class="btn btn-soft" style="padding:4px 10px;font-size:11px" id="btnLoadLogs">Tải log</button></div>
+      <div class="log-box" id="logBox">Nhấn "Tải log" để xem lịch sử khởi chạy lối tắt và lệnh Shell Root...</div>
     </div>
   </div>
 </div>
@@ -478,7 +501,7 @@ input[type=range] {
   </div>
 </div>
 
-<!-- Add / Edit Shortcut Modal -->
+<!-- Add / Edit Modal -->
 <div class="modal-bg" id="editModal">
   <div class="modal">
     <div class="modal-head">
@@ -486,10 +509,11 @@ input[type=range] {
       <button class="icon-btn" id="btnCloseModal">✕</button>
     </div>
 
-    <div class="tabs" style="margin-bottom:10px" id="modalModeTabs">
+    <div class="tabs four" style="margin-bottom:10px" id="modalModeTabs">
       <button class="tab active" data-mm="preset">Tích hợp</button>
-      <button class="tab" data-mm="app">Chọn App</button>
-      <button class="tab" data-mm="advanced">Tuỳ chỉnh</button>
+      <button class="tab" data-mm="app">Ứng dụng</button>
+      <button class="tab" data-mm="shortcut">Shortcuts</button>
+      <button class="tab" data-mm="advanced">Shell / Khác</button>
     </div>
 
     <!-- Preset Picker -->
@@ -506,23 +530,42 @@ input[type=range] {
         <span id="appCountInfo">Đang tải...</span>
         <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
           <input type="checkbox" id="chkAllApps" style="width:auto;margin:0" />
-          <span>Hiện cả app hệ thống / ẩn</span>
+          <span>Hiện app hệ thống / ẩn</span>
         </label>
       </div>
-      <div class="app-picker-list" id="appPickerList" style="max-height:260px">
-        <div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Đang quét danh sách ứng dụng...</div>
+      <div class="app-picker-list" id="appPickerList">
+        <div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Đang quét ứng dụng...</div>
       </div>
     </div>
 
+    <!-- App Shortcuts Picker -->
+    <div id="mm-shortcut" style="display:none">
+      <div class="field" style="margin-bottom:6px">
+        <input type="text" id="scSearch" placeholder="Tìm lối tắt ẩn của app (vd: QR, Scan, Chuyển tiền, Ghi chú)..." />
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px" id="scCountInfo">Đang đọc App Shortcuts hệ thống...</div>
+      <div class="app-picker-list" id="shortcutPickerList">
+        <div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Đang tải...</div>
+      </div>
+    </div>
+
+    <!-- Shell Templates -->
+    <div id="mm-shell-presets" style="display:none;margin-bottom:8px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:5px">Mẫu lệnh Root nhanh:</div>
+      <div class="preset-grid" id="shellPresetGrid" style="max-height:110px"></div>
+    </div>
+
     <!-- Form Fields -->
-    <div id="mm-form" style="margin-top:10px">
+    <div id="mm-form" style="margin-top:8px">
       <div class="field">
         <label>Loại lối tắt</label>
         <select id="fType">
           <option value="app">Mở ứng dụng (Package)</option>
+          <option value="shortcut">App Shortcut (Lối tắt ẩn của App)</option>
+          <option value="shell">Chạy lệnh Shell Root</option>
           <option value="activity">Mở màn hình cụ thể (Activity)</option>
-          <option value="uri">Mở liên kết / Deep Link (URI / Intent)</option>
-          <option value="builtin">Chức năng hệ thống tích hợp</option>
+          <option value="uri">Mở liên kết / Deep Link (URI)</option>
+          <option value="builtin">Chức năng tích hợp</option>
         </select>
       </div>
       <div class="field" id="wrapAction" style="display:none">
@@ -531,7 +574,7 @@ input[type=range] {
       </div>
       <div class="field">
         <label>Tên hiển thị (Tiêu đề)</label>
-        <input type="text" id="fTitle" placeholder="VD: Quét QR Zalo / Đèn pin" />
+        <input type="text" id="fTitle" placeholder="VD: Quét QR Zalo / Bật Box VPN" />
       </div>
       <div class="field">
         <label>Phụ đề (tuỳ chọn)</label>
@@ -544,8 +587,17 @@ input[type=range] {
           <button class="btn btn-soft" style="padding:0 10px;font-size:11.5px;white-space:nowrap" id="btnScanAct">Quét Activity</button>
         </div>
       </div>
+      <div class="field" id="wrapScId" style="display:none">
+        <label>Shortcut ID (App Shortcut)</label>
+        <input type="text" id="fScId" placeholder="vd: scan_qr" />
+      </div>
+      <div class="field" id="wrapShell" style="display:none">
+        <label>Lệnh Shell Root (chạy với quyền su)</label>
+        <textarea id="fCmd" placeholder="vd: svc wifi enable"></textarea>
+        <button class="btn btn-soft" style="margin-top:5px;padding:6px 10px;font-size:11.5px" id="btnTestShell">Chạy thử lệnh này ngay</button>
+      </div>
       <div class="field" id="wrapAct" style="display:none">
-        <label>Activity Class (tuỳ chọn)</label>
+        <label>Activity Class</label>
         <input type="text" id="fAct" placeholder="vd: .ui.ScanQRActivity" />
         <div id="actListBox" class="app-picker-list" style="display:none;margin-top:6px;max-height:130px"></div>
       </div>
@@ -561,7 +613,7 @@ input[type=range] {
         </select>
       </div>
       <div class="field">
-        <label>Màu nhấn (cho icon Vector / Preview)</label>
+        <label>Màu nhấn (cho icon Vector / Shell)</label>
         <div class="swatches" id="itemColorSwatches"></div>
       </div>
       <div class="btn-row" style="margin-top:12px">
@@ -581,13 +633,13 @@ input[type=range] {
   function ksuExec(cmd) {
     if (!HAS_KSU) return Promise.resolve({ errno: -1, stdout: '', stderr: 'NO_KSU' });
     return new Promise(function(resolve) {
-      var cb = '_ho_cb_' + (++_cbSeq) + '_' + Date.now();
+      var cb = '_hf_cb_' + (++_cbSeq) + '_' + Date.now();
       var done = false;
       var timer = setTimeout(function() {
         if (done) return; done = true;
         try { delete window[cb]; } catch (e) {}
         resolve({ errno: -2, stdout: '', stderr: 'TIMEOUT' });
-      }, 12000);
+      }, 25000);
       window[cb] = function(errno, stdout, stderr) {
         if (done) return; done = true; clearTimeout(timer);
         try { delete window[cb]; } catch (e) {}
@@ -602,16 +654,17 @@ input[type=range] {
     });
   }
 
-  function toBase64Utf8(str) {
-    return btoa(unescape(encodeURIComponent(str)));
-  }
-
-  function fromBase64Utf8(b64) {
+  function toB64(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function fromB64(b64) {
     try { return decodeURIComponent(escape(atob(b64))); }
     catch (e) { try { return atob(b64); } catch (_) { return ''; } }
   }
-
   function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, function(c) {
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
 
   var toastTimer = null;
   function toast(msg, isErr) {
@@ -619,7 +672,7 @@ input[type=range] {
     el.textContent = msg;
     el.className = 'toast show' + (isErr ? ' err' : '');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+    toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2600);
   }
 
   var BUILTINS = [
@@ -629,10 +682,15 @@ input[type=range] {
     { action: 'camera', title: 'Máy ảnh', sub: 'Chụp nhanh', glyph: '📷', color: '#EC4899' },
     { action: 'video', title: 'Quay video', sub: 'Camera quay phim', glyph: '🎥', color: '#F43F5E' },
     { action: 'calendar', title: 'Thêm sự kiện', sub: 'Lịch', glyph: '📅', color: '#8B5CF6' },
-    { action: 'screenshot', title: 'Chụp màn hình', sub: 'Tự chụp sau 0.4s', glyph: '✂', color: '#06B6D4' },
-    { action: 'ringer_toggle', title: 'Chế độ chuông', sub: 'Chuông / Rung / Im', glyph: '🔔', color: '#EAB308' },
-    { action: 'media_play_pause', title: 'Phát / Dừng nhạc', sub: 'Điều khiển Media', glyph: '⏯', color: '#22C55E' },
-    { action: 'media_next', title: 'Bài tiếp theo', sub: 'Chuyển nhạc', glyph: '⏭', color: '#14B8A6' },
+    { action: 'screenshot', title: 'Chụp màn hình', sub: 'Chụp sau 0.4s', glyph: '✂', color: '#06B6D4' },
+    { action: 'ringer_toggle', title: 'Chế độ chuông', sub: 'Chuông/Rung/Im', glyph: '🔔', color: '#EAB308' },
+    { action: 'dnd_toggle', title: 'Không làm phiền', sub: 'Bật / Tắt DND', glyph: '⛔', color: '#6366F1' },
+    { action: 'autorotate_toggle', title: 'Tự xoay', sub: 'Bật / Tắt xoay', glyph: '↻', color: '#0EA5E9' },
+    { action: 'max_brightness', title: 'Sáng tối đa', sub: 'Ngoài trời ↔ Tự động', glyph: '☀', color: '#F59E0B' },
+    { action: 'lock_screen', title: 'Khoá màn hình', sub: 'Tắt màn hình ngay', glyph: '🔒', color: '#64748B' },
+    { action: 'media_play_pause', title: 'Phát / Dừng', sub: 'Điều khiển nhạc', glyph: '⏯', color: '#22C55E' },
+    { action: 'media_next', title: 'Bài tiếp theo', sub: 'Chuyển bài', glyph: '⏭', color: '#14B8A6' },
+    { action: 'media_prev', title: 'Bài trước đó', sub: 'Quay lại bài cũ', glyph: '⏮', color: '#0D9488' },
     { action: 'calculator', title: 'Máy tính', sub: 'Tính toán nhanh', glyph: '±', color: '#F97316' },
     { action: 'notes', title: 'Ghi chú', sub: 'Tạo ghi chú mới', glyph: '📝', color: '#FB923C' },
     { action: 'clock', title: 'Đồng hồ', sub: 'Báo thức / Hẹn giờ', glyph: '⏰', color: '#6366F1' },
@@ -640,37 +698,14 @@ input[type=range] {
     { action: 'wifi_settings', title: 'Wi-Fi', sub: 'Cài đặt mạng', glyph: '📶', color: '#0EA5E9' }
   ];
 
-  var FRIENDLY_NAMES = {
-    'com.zing.zalo': 'Zalo',
-    'com.facebook.orca': 'Messenger',
-    'com.facebook.katana': 'Facebook',
-    'com.ss.android.ugc.trill': 'TikTok',
-    'com.zhiliaoapp.musically': 'TikTok',
-    'com.google.android.youtube': 'YouTube',
-    'com.android.chrome': 'Chrome',
-    'com.mservice.momotransfer': 'MoMo',
-    'vn.com.techcombank.bb.app': 'Techcombank',
-    'com.VCB': 'VCB Digibank',
-    'com.mbmobile': 'MB Bank',
-    'com.vnpay.bidv': 'BIDV SmartBanking',
-    'com.vnpay.Agribank3g': 'Agribank Plus',
-    'com.vietinbank.ipay': 'VietinBank iPay',
-    'vn.tpb.mb.gprsandroid': 'TPBank',
-    'com.shopee.vn': 'Shopee',
-    'com.grabtaxi.passenger': 'Grab',
-    'com.android.camera': 'Máy ảnh',
-    'com.miui.gallery': 'Thư viện',
-    'com.miui.calculator': 'Máy tính',
-    'com.miui.notes': 'Ghi chú',
-    'com.android.deskclock': 'Đồng hồ',
-    'com.android.settings': 'Cài đặt',
-    'com.xiaomi.scanner': 'Máy quét QR',
-    'org.telegram.messenger': 'Telegram',
-    'com.spotify.music': 'Spotify',
-    'com.google.android.apps.maps': 'Google Maps',
-    'com.google.android.gm': 'Gmail',
-    'com.google.android.googlequicksearchbox': 'Google'
-  };
+  var SHELL_PRESETS = [
+    { title: 'Bật/Tắt Wi-Fi', sub: 'Root Shell', cmd: 'if dumpsys wifi | grep -q "Wi-Fi is enabled"; then svc wifi disable; else svc wifi enable; fi', color: '#0EA5E9' },
+    { title: 'Bật/Tắt 4G/5G', sub: 'Root Shell', cmd: 'if [ "$(settings get global mobile_data)" = "1" ]; then svc data disable; else svc data enable; fi', color: '#10B981' },
+    { title: 'Box VPN Toggle', sub: 'box_for_root', cmd: 'if [ -x /data/adb/box/scripts/box.service ]; then if pidof sing-box mihomo xray >/dev/null 2>&1; then /data/adb/box/scripts/box.service stop; else /data/adb/box/scripts/box.service start; fi; fi', color: '#8B5CF6' },
+    { title: 'Dọn RAM nền', sub: 'drop_caches', cmd: 'sync; echo 3 > /proc/sys/vm/drop_caches; am kill-all', color: '#F59E0B' },
+    { title: 'Restart SystemUI', sub: 'Root Shell', cmd: 'killall com.android.systemui', color: '#EF4444' },
+    { title: 'Quay 90° / Reset', sub: 'Auto Rotate', cmd: 'cur=$(settings get system accelerometer_rotation); settings put system accelerometer_rotation $((1 - cur))', color: '#06B6D4' }
+  ];
 
   var COLORS = ['#3B82F6','#6366F1','#8B5CF6','#EC4899','#EF4444','#F59E0B','#10B981','#06B6D4','#FFFFFF'];
   var HALO_COLORS = ['#FFFFFF','#60A5FA','#A78BFA','#34D399','#FBBF24','#F472B6','#38BDF8'];
@@ -681,49 +716,111 @@ input[type=range] {
     spreadAngle: 180, selectScale: 1.24, blurRatio: 1.0,
     haloAlpha: 54, haloColor: '#FFFFFF', frostedAlpha: 56,
     showTitle: true, showSubtitle: true,
-    holdDelayMs: 300, loadingDurationMs: 350, sameDelayInApp: true,
+    holdDelayMs: 280, loadingDurationMs: 320, sameDelayInApp: true,
+    expandDurationMs: 150, springOvershoot: true, springTension: 1.35,
+    fastSlideDp: 52, hapticMode: 'medium',
     items: [
-      { id:'qr', enabled:true, type:'builtin', action:'xiaomi_qr', title:'Quét mã QR', subtitle:'Máy quét Xiaomi', pkg:'', activity:'', uri:'', iconMode:'vector', iconColor:'#3B82F6' },
-      { id:'flashlight', enabled:true, type:'builtin', action:'flashlight', title:'Đèn pin', subtitle:'Bật / Tắt nhanh', pkg:'', activity:'', uri:'', iconMode:'vector', iconColor:'#F59E0B' },
-      { id:'search', enabled:true, type:'builtin', action:'search', title:'Tìm kiếm', subtitle:'Tìm kiếm nhanh', pkg:'', activity:'', uri:'', iconMode:'vector', iconColor:'#10B981' },
-      { id:'camera', enabled:true, type:'builtin', action:'camera', title:'Máy ảnh', subtitle:'Chụp nhanh', pkg:'', activity:'', uri:'', iconMode:'vector', iconColor:'#EC4899' },
-      { id:'calendar', enabled:true, type:'builtin', action:'calendar', title:'Thêm sự kiện', subtitle:'Lịch', pkg:'', activity:'', uri:'', iconMode:'vector', iconColor:'#8B5CF6' }
+      { id:'qr', enabled:true, type:'builtin', action:'xiaomi_qr', title:'Quét mã QR', subtitle:'Máy quét Xiaomi', pkg:'', activity:'', uri:'', shortcutId:'', cmd:'', iconMode:'vector', iconColor:'#3B82F6' },
+      { id:'flashlight', enabled:true, type:'builtin', action:'flashlight', title:'Đèn pin', subtitle:'Bật / Tắt nhanh', pkg:'', activity:'', uri:'', shortcutId:'', cmd:'', iconMode:'vector', iconColor:'#F59E0B' },
+      { id:'search', enabled:true, type:'builtin', action:'search', title:'Tìm kiếm', subtitle:'Tìm kiếm nhanh', pkg:'', activity:'', uri:'', shortcutId:'', cmd:'', iconMode:'vector', iconColor:'#10B981' },
+      { id:'camera', enabled:true, type:'builtin', action:'camera', title:'Máy ảnh', subtitle:'Chụp nhanh', pkg:'', activity:'', uri:'', shortcutId:'', cmd:'', iconMode:'vector', iconColor:'#EC4899' },
+      { id:'calendar', enabled:true, type:'builtin', action:'calendar', title:'Thêm sự kiện', subtitle:'Lịch', pkg:'', activity:'', uri:'', shortcutId:'', cmd:'', iconMode:'vector', iconColor:'#8B5CF6' }
     ]
   };
 
   var cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
+  var profiles = {};
+  var activeProfileName = '';
   var installedApps = null;
   var installedAppsAll = false;
+  var appShortcuts = null;
   var editingIdx = -1;
   var editingColor = '#3B82F6';
   var selectedPreviewIdx = -1;
   var previewNodes = [];
+  var iconImgCache = {};
+  var iconBust = Date.now();
 
-  function guessName(pkg) {
-    if (FRIENDLY_NAMES[pkg]) return FRIENDLY_NAMES[pkg];
-    var parts = pkg.split('.');
-    var last = parts[parts.length - 1] || pkg;
-    if ((last === 'android' || last === 'app' || last === 'mobile' || last === 'client') && parts.length >= 2) {
-      last = parts[parts.length - 2];
-    }
-    return last.charAt(0).toUpperCase() + last.slice(1);
+  function getAppIconImg(pkg) {
+    if (!pkg) return null;
+    if (iconImgCache[pkg]) return iconImgCache[pkg].loaded ? iconImgCache[pkg].img : null;
+    var entry = { img: new Image(), loaded: false, failed: false };
+    entry.img.onload = function() { entry.loaded = true; drawPreview(); };
+    entry.img.onerror = function() { entry.failed = true; };
+    entry.img.src = 'icons/' + encodeURIComponent(pkg) + '.png?v=' + iconBust;
+    iconImgCache[pkg] = entry;
+    return null;
   }
 
   function itemGlyph(it) {
+    if (it.type === 'shell') return '>_';
     if (it.type === 'builtin') {
       var b = BUILTINS.find(function(x) { return x.action === it.action; });
       if (b) return b.glyph;
     }
-    var t = (it.title || it.pkg || '★').trim();
-    return t.substring(0, 2).toUpperCase();
+    return ((it.title || it.pkg || '★').trim()).substring(0, 2).toUpperCase();
   }
 
   function typeLabel(t) {
-    if (t === 'builtin') return 'Tích hợp';
-    if (t === 'app') return 'Ứng dụng';
-    if (t === 'activity') return 'Activity';
-    if (t === 'uri') return 'URI';
-    return t;
+    return ({ builtin:'Tích hợp', app:'Ứng dụng', shortcut:'Shortcut', shell:'Root Shell', activity:'Activity', uri:'URI' })[t] || t;
+  }
+
+  /* ================= Profiles Bar ================= */
+  function renderProfiles() {
+    var bar = $('profilesBar'); bar.innerHTML = '';
+    var names = Object.keys(profiles);
+
+    var defChip = document.createElement('button');
+    defChip.className = 'prof-chip' + (!activeProfileName ? ' active' : '');
+    defChip.textContent = '★ Hiện tại';
+    defChip.onclick = function() { activeProfileName = ''; renderProfiles(); };
+    bar.appendChild(defChip);
+
+    names.forEach(function(nm) {
+      var c = document.createElement('button');
+      c.className = 'prof-chip' + (activeProfileName === nm ? ' active' : '');
+      c.textContent = nm;
+      c.onclick = function() {
+        cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(JSON.stringify(profiles[nm])));
+        activeProfileName = nm;
+        syncControlsFromCfg();
+        renderItems();
+        renderProfiles();
+        toast('Đã chuyển sang Profile: ' + nm + ' — bấm Lưu & Áp dụng!');
+      };
+      c.oncontextmenu = function(ev) {
+        ev.preventDefault();
+        if (confirm('Xoá Profile "' + nm + '"?')) {
+          delete profiles[nm];
+          if (activeProfileName === nm) activeProfileName = '';
+          saveProfilesToDisk();
+          renderProfiles();
+        }
+      };
+      bar.appendChild(c);
+    });
+
+    var addChip = document.createElement('button');
+    addChip.className = 'prof-chip add';
+    addChip.textContent = '+ Lưu Profile';
+    addChip.onclick = saveCurrentAsProfile;
+    bar.appendChild(addChip);
+  }
+
+  async function saveCurrentAsProfile() {
+    var nm = prompt('Đặt tên Profile mới (vd: Đi đường, Làm việc, Tối giản):');
+    if (!nm || !nm.trim()) return;
+    nm = nm.trim();
+    profiles[nm] = JSON.parse(JSON.stringify(cfg));
+    activeProfileName = nm;
+    await saveProfilesToDisk();
+    renderProfiles();
+    toast('Đã lưu Profile "' + nm + '"! (Nhấn giữ chip để xoá)');
+  }
+
+  async function saveProfilesToDisk() {
+    if (!HAS_KSU) return;
+    await ksuExec("sh " + HELPER + " save_profiles '" + toB64(JSON.stringify(profiles)) + "'");
   }
 
   /* ================= Render Shortcuts ================= */
@@ -743,63 +840,54 @@ input[type=range] {
       var div = document.createElement('div');
       div.className = 'sc-item' + (it.enabled ? '' : ' disabled');
 
-      var desc = it.type === 'builtin'
-        ? (it.subtitle || it.action)
+      var desc = it.type === 'builtin' ? (it.subtitle || it.action)
+        : it.type === 'shell' ? (it.cmd || '')
+        : it.type === 'shortcut' ? (it.pkg + ' [' + it.shortcutId + ']')
         : (it.uri ? it.uri : (it.pkg + (it.activity ? '/' + it.activity : '')));
 
+      var showRealIcon = it.pkg && it.iconMode !== 'vector';
+      var badgeInner = showRealIcon
+        ? '<img src="icons/' + encodeURIComponent(it.pkg) + '.png?v=' + iconBust + '" onerror="this.style.display=\'none\';this.parentElement.textContent=\'' + esc(itemGlyph(it)) + '\'" />'
+        : esc(itemGlyph(it));
+
+      var tagCls = it.type === 'shell' ? ' shell' : (it.type === 'shortcut' ? ' shortcut' : '');
       div.innerHTML =
-        '<div class="sc-badge" style="background:linear-gradient(135deg,' + (it.iconColor || '#3B82F6') + ',#1e293b)">' + itemGlyph(it) + '</div>' +
+        '<div class="sc-badge" style="background:linear-gradient(135deg,' + (it.iconColor || '#3B82F6') + ',#1e293b)">' + badgeInner + '</div>' +
         '<div class="sc-info">' +
-          '<div class="sc-name">' + escHtml(it.title || guessName(it.pkg || 'Lối tắt')) + '</div>' +
-          '<div class="sc-meta"><span class="sc-tag">' + typeLabel(it.type) + '</span>' + escHtml(desc) + '</div>' +
+          '<div class="sc-name">' + esc(it.title || it.pkg || 'Lối tắt') + '</div>' +
+          '<div class="sc-meta"><span class="sc-tag' + tagCls + '">' + typeLabel(it.type) + '</span>' + esc(desc) + '</div>' +
         '</div>' +
         '<div class="sc-actions">' +
-          '<button class="icon-btn" data-act="up" title="Lên">↑</button>' +
-          '<button class="icon-btn" data-act="down" title="Xuống">↓</button>' +
-          '<button class="icon-btn" data-act="edit" title="Sửa">✎</button>' +
-          '<button class="icon-btn del" data-act="del" title="Xoá">✕</button>' +
+          '<button class="icon-btn" data-act="up">↑</button>' +
+          '<button class="icon-btn" data-act="down">↓</button>' +
+          '<button class="icon-btn" data-act="edit">✎</button>' +
+          '<button class="icon-btn del" data-act="del">✕</button>' +
           '<label class="switch sm"><input type="checkbox" ' + (it.enabled ? 'checked' : '') + ' /><span></span></label>' +
         '</div>';
 
       div.querySelector('[data-act="up"]').onclick = function() {
         if (idx <= 0) return;
-        var tmp = cfg.items[idx - 1]; cfg.items[idx - 1] = cfg.items[idx]; cfg.items[idx] = tmp;
-        renderItems();
+        var t = cfg.items[idx - 1]; cfg.items[idx - 1] = cfg.items[idx]; cfg.items[idx] = t; renderItems();
       };
       div.querySelector('[data-act="down"]').onclick = function() {
         if (idx >= cfg.items.length - 1) return;
-        var tmp = cfg.items[idx + 1]; cfg.items[idx + 1] = cfg.items[idx]; cfg.items[idx] = tmp;
-        renderItems();
+        var t = cfg.items[idx + 1]; cfg.items[idx + 1] = cfg.items[idx]; cfg.items[idx] = t; renderItems();
       };
       div.querySelector('[data-act="edit"]').onclick = function() { openModal(idx); };
-      div.querySelector('[data-act="del"]').onclick = function() {
-        cfg.items.splice(idx, 1);
-        renderItems();
-      };
-      div.querySelector('input[type="checkbox"]').onchange = function(ev) {
-        it.enabled = ev.target.checked;
-        renderItems();
-      };
+      div.querySelector('[data-act="del"]').onclick = function() { cfg.items.splice(idx, 1); renderItems(); };
+      div.querySelector('input[type="checkbox"]').onchange = function(ev) { it.enabled = ev.target.checked; renderItems(); };
       box.appendChild(div);
     });
     drawPreview();
   }
 
-  function escHtml(s) {
-    return String(s || '').replace(/[&<>"']/g, function(c) {
-      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
-    });
-  }
-
-  /* ================= Render Appearance Controls ================= */
+  /* ================= Controls Sync ================= */
   function syncControlsFromCfg() {
     $('swEnabled').checked = !!cfg.enabled;
-    document.querySelectorAll('#layoutGrid .opt-card').forEach(function(el) {
-      el.classList.toggle('active', el.dataset.layout === cfg.layout);
-    });
-    document.querySelectorAll('#iconStyleRow .seg-btn').forEach(function(el) {
-      el.classList.toggle('active', el.dataset.style === cfg.iconStyle);
-    });
+    document.querySelectorAll('#layoutGrid .opt-card').forEach(function(el) { el.classList.toggle('active', el.dataset.layout === cfg.layout); });
+    document.querySelectorAll('#iconStyleRow .seg-btn').forEach(function(el) { el.classList.toggle('active', el.dataset.style === cfg.iconStyle); });
+    document.querySelectorAll('#hapticRow .seg-btn').forEach(function(el) { el.classList.toggle('active', el.dataset.haptic === (cfg.hapticMode || 'medium')); });
+
     $('slIconSize').value = cfg.iconSizeDp; $('vIconSize').textContent = cfg.iconSizeDp + ' dp';
     $('slRadius').value = cfg.circleRadiusDp; $('vRadius').textContent = cfg.circleRadiusDp + ' dp';
     $('slOuter').value = cfg.outerRadiusDp; $('vOuter').textContent = cfg.outerRadiusDp + ' dp';
@@ -811,12 +899,22 @@ input[type=range] {
     $('slHalo').value = cfg.haloAlpha; $('vHalo').textContent = cfg.haloAlpha;
     $('swTitle').checked = cfg.showTitle !== false;
     $('swSub').checked = cfg.showSubtitle !== false;
-    var hd = cfg.holdDelayMs != null ? cfg.holdDelayMs : 300;
-    var ld = cfg.loadingDurationMs != null ? cfg.loadingDurationMs : 350;
+
+    var hd = cfg.holdDelayMs != null ? cfg.holdDelayMs : 280;
+    var ld = cfg.loadingDurationMs != null ? cfg.loadingDurationMs : 320;
     $('slHoldDelay').value = hd; $('vHoldDelay').textContent = hd + ' ms';
     $('slLoadDur').value = ld; $('vLoadDur').textContent = ld + ' ms';
     $('swSameDelay').checked = cfg.sameDelayInApp !== false;
     $('vTotalHold').textContent = 'Tổng: ' + (hd + ld) + ' ms (Gốc: 1100 ms)';
+
+    var ed = cfg.expandDurationMs != null ? cfg.expandDurationMs : 150;
+    $('slExpandDur').value = ed; $('vExpandDur').textContent = ed + ' ms';
+    $('swSpring').checked = cfg.springOvershoot !== false;
+    var st = cfg.springTension != null ? cfg.springTension : 1.35;
+    $('slSpringT').value = st; $('vSpringT').textContent = Number(st).toFixed(2);
+    var fs = cfg.fastSlideDp != null ? cfg.fastSlideDp : 52;
+    $('slFastSlide').value = fs; $('vFastSlide').textContent = fs + ' dp';
+
     renderHaloSwatches();
     drawPreview();
   }
@@ -832,37 +930,40 @@ input[type=range] {
     });
   }
 
-  /* ================= Live Canvas Preview ================= */
+  /* ================= Live Canvas Preview (with REAL App Icons!) ================= */
   function drawPreview() {
     var canvas = $('previewCanvas');
     var rect = canvas.parentElement.getBoundingClientRect();
     var dpr = window.devicePixelRatio || 1;
     var w = Math.max(260, rect.width || 320);
-    var h = Math.max(220, rect.height || 235);
+    var h = Math.max(220, rect.height || 238);
     canvas.width = w * dpr; canvas.height = h * dpr;
     var ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
     var scale = 0.56;
-    var cx = w * 0.5;
-    var cy = h - 38;
+    var cx = w * 0.5, cy = h - 38;
     var itemR = Math.max(12, (cfg.iconSizeDp * 0.5) * scale);
     var r1 = cfg.circleRadiusDp * scale;
     var r2 = Math.max(r1 + itemR * 2.15, cfg.outerRadiusDp * scale);
 
-    // Draw fingerprint sensor circle
+    // Draw fast-slide radius hint ring
     ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, 17, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.12)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(147,197,253,0.75)';
-    ctx.lineWidth = 1.6;
+    ctx.arc(cx, cy, (cfg.fastSlideDp || 52) * scale, 0, Math.PI * 2);
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(147,197,253,0.22)';
+    ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.font = '600 9px sans-serif';
-    ctx.textAlign = 'center';
+    ctx.restore();
+
+    // Fingerprint center
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(147,197,253,0.78)'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.font = '600 9px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('FOD', cx, cy + 3);
     ctx.restore();
 
@@ -874,9 +975,7 @@ input[type=range] {
       return;
     }
 
-    var n = active.length;
-    var layout = cfg.layout || 'arc';
-
+    var n = active.length, layout = cfg.layout || 'arc';
     function pushArc(list, radius, spread) {
       var cnt = list.length;
       var step = cnt === 1 ? 60 : spread / (cnt - 1);
@@ -891,42 +990,32 @@ input[type=range] {
 
     if (layout === 'honeycomb' && n > 3) {
       var ic = n <= 5 ? 2 : (n <= 7 ? 3 : (n <= 9 ? 4 : 5));
-      var oc = n - ic;
       pushArc(active.slice(0, ic), r1, Math.min(cfg.spreadAngle, Math.max(84, (ic - 1) * 48)));
-      pushArc(active.slice(ic), r2, Math.min(Math.max(cfg.spreadAngle, 160), Math.max(110, (oc - 1) * 38)));
+      pushArc(active.slice(ic), r2, Math.min(Math.max(cfg.spreadAngle, 160), Math.max(110, (n - ic - 1) * 38)));
     } else if (layout === 'ring' && n >= 3) {
-      var rs = Math.min(250, Math.max(cfg.spreadAngle, n >= 6 ? 235 : 210));
-      pushArc(active, r1, rs);
+      pushArc(active, r1, Math.min(250, Math.max(cfg.spreadAngle, n >= 6 ? 235 : 210)));
     } else if (layout === 'grid') {
-      var cols = n <= 4 ? n : (n <= 6 ? 3 : 4);
-      var rows = Math.ceil(n / cols);
-      var gx = itemR * 2.45, gy = itemR * 2.45;
-      var baseY = cy - Math.max(r1, itemR * 2.4);
+      var cols = n <= 4 ? n : (n <= 6 ? 3 : 4), rows = Math.ceil(n / cols);
+      var gx = itemR * 2.45, gy = itemR * 2.45, baseY = cy - Math.max(r1, itemR * 2.4);
       for (var idx = 0; idx < n; idx++) {
         var row = Math.floor(idx / cols), col = idx % cols;
         var inRow = (row === rows - 1) ? (n - row * cols) : cols;
-        var x = cx - (inRow - 1) * gx * 0.5 + col * gx;
-        var y = baseY - row * gy;
-        x = Math.max(itemR + 8, Math.min(w - itemR - 8, x));
-        y = Math.max(itemR + 36, Math.min(h - itemR - 6, y));
+        var x = Math.max(itemR + 8, Math.min(w - itemR - 8, cx - (inRow - 1) * gx * 0.5 + col * gx));
+        var y = Math.max(itemR + 36, Math.min(h - itemR - 6, baseY - row * gy));
         previewNodes.push({ item: active[idx], x: x, y: y, r: itemR });
       }
     } else {
-      var sp = n <= 1 ? 60 : Math.min(cfg.spreadAngle, Math.max(96, (n - 1) * (n <= 4 ? 52 : 42)));
-      pushArc(active, r1, sp);
+      pushArc(active, r1, n <= 1 ? 60 : Math.min(cfg.spreadAngle, Math.max(96, (n - 1) * (n <= 4 ? 52 : 42))));
     }
 
     previewNodes.forEach(function(nd, idx) {
       var isSel = (idx === selectedPreviewIdx);
       var rr = isSel ? nd.r * cfg.selectScale : nd.r;
+      var realImg = (nd.item.pkg && nd.item.iconMode !== 'vector') ? getAppIconImg(nd.item.pkg) : null;
 
       if (isSel) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(nd.x, nd.y, rr * 1.16, 0, Math.PI * 2);
-        ctx.fillStyle = hexToRgba(cfg.haloColor || '#FFFFFF', (cfg.haloAlpha || 54) / 255);
-        ctx.fill();
-        ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.arc(nd.x, nd.y, rr * 1.16, 0, Math.PI * 2);
+        ctx.fillStyle = hexToRgba(cfg.haloColor || '#FFFFFF', (cfg.haloAlpha || 54) / 255); ctx.fill(); ctx.restore();
       }
 
       ctx.save();
@@ -937,59 +1026,59 @@ input[type=range] {
         var fa = (cfg.frostedAlpha || 56) / 255;
         ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.85, fa + 0.14).toFixed(2) + ')';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.42)';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.2; ctx.stroke();
 
-        // Inner colored badge
         var ir = rr * 0.66;
         roundRect(ctx, nd.x - ir, nd.y - ir, ir * 2, ir * 2, ir * 0.48);
-        ctx.fillStyle = nd.item.iconColor || '#3B82F6';
-        ctx.fill();
+        ctx.save(); ctx.clip();
+        if (realImg) {
+          ctx.drawImage(realImg, nd.x - ir, nd.y - ir, ir * 2, ir * 2);
+        } else {
+          ctx.fillStyle = nd.item.iconColor || '#3B82F6'; ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '700 ' + Math.max(9, Math.round(rr * 0.65)) + 'px sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(itemGlyph(nd.item), nd.x, nd.y + 0.5);
+        }
+        ctx.restore();
       } else {
-        ctx.fillStyle = nd.item.iconColor || '#3B82F6';
-        ctx.fill();
+        ctx.save(); ctx.clip();
+        if (realImg) {
+          ctx.drawImage(realImg, nd.x - rr, nd.y - rr, rr * 2, rr * 2);
+        } else {
+          ctx.fillStyle = nd.item.iconColor || '#3B82F6'; ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '700 ' + Math.max(9, Math.round(rr * 0.68)) + 'px sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(itemGlyph(nd.item), nd.x, nd.y + 0.5);
+        }
+        ctx.restore();
         if (cfg.iconStyle !== 'raw') {
-          ctx.strokeStyle = 'rgba(255,255,255,0.38)';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
+          roundRect(ctx, nd.x - rr, nd.y - rr, rr * 2, rr * 2, corner);
+          ctx.strokeStyle = 'rgba(255,255,255,0.38)'; ctx.lineWidth = 1.2; ctx.stroke();
         }
       }
-
-      ctx.fillStyle = '#fff';
-      ctx.font = '700 ' + Math.max(9, Math.round(rr * 0.68)) + 'px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(itemGlyph(nd.item), nd.x, nd.y + 0.5);
       ctx.restore();
     });
 
     if (selectedPreviewIdx >= 0 && selectedPreviewIdx < previewNodes.length) {
       var sel = previewNodes[selectedPreviewIdx].item;
-      $('pvTitle').textContent = cfg.showTitle ? (sel.title || guessName(sel.pkg)) : '';
+      $('pvTitle').textContent = cfg.showTitle ? (sel.title || sel.pkg) : '';
       $('pvSub').textContent = cfg.showSubtitle ? (sel.subtitle || '') : '';
     } else {
       $('pvTitle').textContent = cfg.showTitle ? 'Giữ vân tay & trượt chọn' : '';
-      $('pvSub').textContent = cfg.showSubtitle ? (active.length + ' lối tắt • Chạm icon để xem thử') : '';
+      $('pvSub').textContent = cfg.showSubtitle ? (active.length + ' lối tắt • Vòng đứt = vùng trượt nhanh') : '';
     }
   }
 
   function roundRect(ctx, x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
-
   function hexToRgba(hex, a) {
     var h = (hex || '#FFFFFF').replace('#', '');
     if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
-    var r = parseInt(h.substr(0,2),16)||255, g = parseInt(h.substr(2,2),16)||255, b = parseInt(h.substr(4,2),16)||255;
-    return 'rgba('+r+','+g+','+b+','+a.toFixed(2)+')';
+    return 'rgba('+(parseInt(h.substr(0,2),16)||255)+','+(parseInt(h.substr(2,2),16)||255)+','+(parseInt(h.substr(4,2),16)||255)+','+a.toFixed(2)+')';
   }
 
   $('previewCanvas').addEventListener('click', function(ev) {
@@ -997,14 +1086,13 @@ input[type=range] {
     var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
     var hit = -1;
     for (var i = 0; i < previewNodes.length; i++) {
-      var d = Math.hypot(x - previewNodes[i].x, y - previewNodes[i].y);
-      if (d <= previewNodes[i].r * 1.35) { hit = i; break; }
+      if (Math.hypot(x - previewNodes[i].x, y - previewNodes[i].y) <= previewNodes[i].r * 1.35) { hit = i; break; }
     }
     selectedPreviewIdx = (hit === selectedPreviewIdx) ? -1 : hit;
     drawPreview();
   });
 
-  /* ================= Modal (Add / Edit) ================= */
+  /* ================= Modal ================= */
   function initModalStatic() {
     var pg = $('presetGrid'); pg.innerHTML = '';
     var sel = $('fAction'); sel.innerHTML = '';
@@ -1012,25 +1100,32 @@ input[type=range] {
       var opt = document.createElement('option');
       opt.value = b.action; opt.textContent = b.title + ' (' + b.sub + ')';
       sel.appendChild(opt);
-
       var btn = document.createElement('button');
       btn.className = 'preset-chip';
-      btn.innerHTML = '<div style="font-size:16px;margin-bottom:3px">' + b.glyph + '</div>' + escHtml(b.title);
+      btn.innerHTML = '<div style="font-size:15px;margin-bottom:2px">' + b.glyph + '</div>' + esc(b.title);
       btn.onclick = function() {
-        $('fType').value = 'builtin';
-        $('fAction').value = b.action;
-        $('fTitle').value = b.title;
-        $('fSub').value = b.sub;
-        $('fPkg').value = '';
-        $('fAct').value = '';
-        $('fUri').value = '';
-        $('fIconMode').value = 'vector';
-        editingColor = b.color;
-        updateFormVisibility();
-        renderItemColorSwatches();
+        $('fType').value = 'builtin'; $('fAction').value = b.action;
+        $('fTitle').value = b.title; $('fSub').value = b.sub;
+        $('fPkg').value = ''; $('fAct').value = ''; $('fUri').value = ''; $('fScId').value = ''; $('fCmd').value = '';
+        $('fIconMode').value = 'vector'; editingColor = b.color;
+        updateFormVisibility(); renderItemColorSwatches();
         toast('Đã chọn: ' + b.title);
       };
       pg.appendChild(btn);
+    });
+
+    var spg = $('shellPresetGrid'); spg.innerHTML = '';
+    SHELL_PRESETS.forEach(function(s) {
+      var btn = document.createElement('button');
+      btn.className = 'preset-chip';
+      btn.innerHTML = '<div style="font-size:12px;color:#fcd34d">&gt;_</div>' + esc(s.title);
+      btn.onclick = function() {
+        $('fType').value = 'shell'; $('fTitle').value = s.title; $('fSub').value = s.sub;
+        $('fCmd').value = s.cmd; $('fIconMode').value = 'vector'; editingColor = s.color;
+        updateFormVisibility(); renderItemColorSwatches();
+        toast('Đã điền lệnh: ' + s.title);
+      };
+      spg.appendChild(btn);
     });
   }
 
@@ -1048,9 +1143,11 @@ input[type=range] {
   function updateFormVisibility() {
     var t = $('fType').value;
     $('wrapAction').style.display = (t === 'builtin') ? '' : 'none';
-    $('wrapPkg').style.display = (t === 'builtin') ? 'none' : '';
+    $('wrapPkg').style.display = (t === 'builtin' || t === 'shell') ? 'none' : '';
+    $('wrapScId').style.display = (t === 'shortcut') ? '' : 'none';
+    $('wrapShell').style.display = (t === 'shell') ? '' : 'none';
     $('wrapAct').style.display = (t === 'activity' || t === 'uri') ? '' : 'none';
-    $('wrapUri').style.display = (t === 'uri' || t === 'activity') ? '' : 'none';
+    $('wrapUri').style.display = (t === 'uri' || t === 'activity' || t === 'shortcut') ? '' : 'none';
   }
 
   function openModal(idx) {
@@ -1066,6 +1163,8 @@ input[type=range] {
       $('fPkg').value = it.pkg || '';
       $('fAct').value = it.activity || '';
       $('fUri').value = it.uri || '';
+      $('fScId').value = it.shortcutId || '';
+      $('fCmd').value = it.cmd || '';
       $('fIconMode').value = it.iconMode || 'auto';
       editingColor = it.iconColor || '#3B82F6';
       switchModalMode('advanced');
@@ -1073,29 +1172,25 @@ input[type=range] {
       if (cfg.items.length >= 12) { toast('Tối đa 12 lối tắt!', true); return; }
       $('modalTitle').textContent = 'Thêm lối tắt mới';
       $('fType').value = 'app';
-      $('fTitle').value = '';
-      $('fSub').value = '';
-      $('fPkg').value = '';
-      $('fAct').value = '';
-      $('fUri').value = '';
-      $('fIconMode').value = 'auto';
-      editingColor = '#3B82F6';
+      $('fTitle').value = ''; $('fSub').value = ''; $('fPkg').value = '';
+      $('fAct').value = ''; $('fUri').value = ''; $('fScId').value = ''; $('fCmd').value = '';
+      $('fIconMode').value = 'auto'; editingColor = '#3B82F6';
       switchModalMode('preset');
     }
     updateFormVisibility();
     renderItemColorSwatches();
     $('editModal').classList.add('open');
   }
-
   function closeModal() { $('editModal').classList.remove('open'); }
 
   function switchModalMode(mode) {
-    document.querySelectorAll('#modalModeTabs .tab').forEach(function(b) {
-      b.classList.toggle('active', b.dataset.mm === mode);
-    });
+    document.querySelectorAll('#modalModeTabs .tab').forEach(function(b) { b.classList.toggle('active', b.dataset.mm === mode); });
     $('mm-preset').style.display = (mode === 'preset') ? '' : 'none';
     $('mm-app').style.display = (mode === 'app') ? '' : 'none';
+    $('mm-shortcut').style.display = (mode === 'shortcut') ? '' : 'none';
+    $('mm-shell-presets').style.display = (mode === 'advanced') ? '' : 'none';
     if (mode === 'app') loadInstalledApps();
+    if (mode === 'shortcut') loadAppShortcuts();
   }
 
   async function loadInstalledApps(forceAll) {
@@ -1104,72 +1199,95 @@ input[type=range] {
     $('appCountInfo').textContent = 'Đang quét...';
     $('appPickerList').innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Đang quét ứng dụng &amp; tên hiển thị thật...</div>';
     var res = await ksuExec('sh ' + HELPER + ' list_apps' + (wantAll ? ' all' : ''));
-    var seen = {};
-    var arr = [];
+    var seen = {}, arr = [];
     if (res.errno === 0 && res.stdout) {
       res.stdout.split('\n').forEach(function(line) {
-        line = line.trim();
-        if (!line) return;
+        line = line.trim(); if (!line) return;
         if (line.indexOf('|') >= 0) {
           var cols = line.split('|');
-          var pkg = cols[0] || '', act = cols[1] || '', lbl = cols[2] || guessName(pkg), isL = cols[3] !== '0';
-          var key = pkg + '|' + act;
-          if (!pkg || seen[key]) return;
-          seen[key] = true;
+          var pkg = cols[0] || '', act = cols[1] || '', lbl = cols[2] || pkg, isL = cols[3] !== '0';
+          if (!pkg || seen[pkg + '|' + act]) return;
+          seen[pkg + '|' + act] = true;
           arr.push({ pkg: pkg, act: act, name: lbl, isLauncher: isL });
-        } else if (line.indexOf('/') >= 0) {
-          var p = line.split('/');
-          var pkg2 = p[0], act2 = p[1] || '';
-          var key2 = pkg2 + '|' + act2;
-          if (seen[key2]) return;
-          seen[key2] = true;
-          arr.push({ pkg: pkg2, act: act2, name: guessName(pkg2), isLauncher: true });
         }
-      });
-    } else {
-      Object.keys(FRIENDLY_NAMES).forEach(function(pkg) {
-        arr.push({ pkg: pkg, act: '', name: FRIENDLY_NAMES[pkg], isLauncher: true });
       });
     }
     arr.sort(function(a, b) {
       if (a.isLauncher !== b.isLauncher) return a.isLauncher ? -1 : 1;
       return a.name.localeCompare(b.name, 'vi');
     });
-    installedApps = arr;
-    installedAppsAll = wantAll;
+    installedApps = arr; installedAppsAll = wantAll;
     renderAppList($('appSearch').value);
   }
 
   function renderAppList(q) {
-    var box = $('appPickerList');
-    var kw = (q || '').trim().toLowerCase();
-    var all = installedApps || [];
-    var list = all.filter(function(a) {
-      return !kw || a.name.toLowerCase().indexOf(kw) >= 0 || a.pkg.toLowerCase().indexOf(kw) >= 0;
-    });
+    var box = $('appPickerList'), kw = (q || '').trim().toLowerCase(), all = installedApps || [];
+    var list = all.filter(function(a) { return !kw || a.name.toLowerCase().indexOf(kw) >= 0 || a.pkg.toLowerCase().indexOf(kw) >= 0; });
     $('appCountInfo').textContent = 'Hiển thị ' + list.length + ' / ' + all.length + ' ứng dụng';
+    if (!list.length) { box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Không tìm thấy ứng dụng phù hợp</div>'; return; }
+    box.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    list.forEach(function(a) {
+      var row = document.createElement('div'); row.className = 'app-row';
+      var tag = a.isLauncher ? '' : '<span class="sc-tag" style="background:rgba(148,163,184,0.2);color:#cbd5e1">Hệ thống</span>';
+      var letter = esc((a.name || a.pkg).substring(0, 2).toUpperCase());
+      row.innerHTML =
+        '<div class="aico"><img src="icons/' + encodeURIComponent(a.pkg) + '.png?v=' + iconBust + '" onerror="this.style.display=\'none\';this.parentElement.textContent=\'' + letter + '\'" /></div>' +
+        '<div class="ameta"><div class="an">' + tag + esc(a.name) + '</div><div class="ap">' + esc(a.pkg) + '</div></div>';
+      row.onclick = function() {
+        var useAct = !!a.act && a.pkg === 'com.android.contacts';
+        $('fType').value = useAct ? 'activity' : 'app';
+        $('fTitle').value = a.name; $('fSub').value = ''; $('fPkg').value = a.pkg;
+        $('fAct').value = a.act || ''; $('fUri').value = ''; $('fScId').value = ''; $('fIconMode').value = 'auto';
+        updateFormVisibility(); toast('Đã chọn: ' + a.name);
+      };
+      frag.appendChild(row);
+    });
+    box.appendChild(frag);
+  }
+
+  async function loadAppShortcuts() {
+    if (appShortcuts) { renderShortcutList($('scSearch').value); return; }
+    $('scCountInfo').textContent = 'Đang quét App Shortcuts hệ thống...';
+    $('shortcutPickerList').innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Đang đọc từ dumpsys shortcut...</div>';
+    var res = await ksuExec('sh ' + HELPER + ' list_shortcuts');
+    var arr = [];
+    if (res.errno === 0 && res.stdout) {
+      res.stdout.split('\n').forEach(function(line) {
+        line = line.trim(); if (!line || line.indexOf('|') < 0) return;
+        var c = line.split('|');
+        if (c.length >= 3) arr.push({ pkg: c[0], id: c[1], label: c[2], appName: c[3] || c[0] });
+      });
+    }
+    arr.sort(function(a, b) { return a.appName.localeCompare(b.appName, 'vi') || a.label.localeCompare(b.label, 'vi'); });
+    appShortcuts = arr;
+    renderShortcutList($('scSearch').value);
+  }
+
+  function renderShortcutList(q) {
+    var box = $('shortcutPickerList'), kw = (q || '').trim().toLowerCase(), all = appShortcuts || [];
+    var list = all.filter(function(s) {
+      return !kw || s.label.toLowerCase().indexOf(kw) >= 0 || s.appName.toLowerCase().indexOf(kw) >= 0 || s.pkg.toLowerCase().indexOf(kw) >= 0;
+    });
+    $('scCountInfo').textContent = 'Tìm thấy ' + list.length + ' / ' + all.length + ' App Shortcuts';
     if (!list.length) {
-      box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Không tìm thấy ứng dụng phù hợp</div>';
+      box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Không có App Shortcut phù hợp</div>';
       return;
     }
     box.innerHTML = '';
     var frag = document.createDocumentFragment();
-    list.forEach(function(a) {
-      var row = document.createElement('div');
-      row.className = 'app-row';
-      var tag = a.isLauncher ? '' : '<span class="sc-tag" style="background:rgba(148,163,184,0.2);color:#cbd5e1">Hệ thống</span>';
-      row.innerHTML = '<div class="an">' + tag + escHtml(a.name) + '</div><div class="ap">' + escHtml(a.pkg) + '</div>';
+    list.forEach(function(s) {
+      var row = document.createElement('div'); row.className = 'app-row';
+      var letter = esc((s.appName || s.pkg).substring(0, 2).toUpperCase());
+      row.innerHTML =
+        '<div class="aico"><img src="icons/' + encodeURIComponent(s.pkg) + '.png?v=' + iconBust + '" onerror="this.style.display=\'none\';this.parentElement.textContent=\'' + letter + '\'" /></div>' +
+        '<div class="ameta"><div class="an"><span class="sc-tag shortcut">' + esc(s.appName) + '</span>' + esc(s.label) + '</div><div class="ap">' + esc(s.pkg) + ' • ' + esc(s.id) + '</div></div>';
       row.onclick = function() {
-        var useAct = !!a.act && a.pkg === 'com.android.contacts';
-        $('fType').value = useAct ? 'activity' : 'app';
-        $('fTitle').value = a.name;
-        $('fSub').value = '';
-        $('fPkg').value = a.pkg;
-        $('fAct').value = a.act || '';
-        $('fUri').value = '';
-        $('fIconMode').value = 'auto';
-        updateFormVisibility();
-        toast('Đã chọn: ' + a.name);
+        $('fType').value = 'shortcut';
+        $('fTitle').value = s.label; $('fSub').value = s.appName;
+        $('fPkg').value = s.pkg; $('fScId').value = s.id;
+        $('fAct').value = ''; $('fUri').value = ''; $('fIconMode').value = 'auto';
+        updateFormVisibility(); toast('Đã chọn Shortcut: ' + s.label);
       };
       frag.appendChild(row);
     });
@@ -1177,29 +1295,27 @@ input[type=range] {
   }
 
   /* ================= Backend Sync ================= */
-  async function loadConfig() {
-    var res = await ksuExec('sh ' + HELPER + ' get_config');
-    if (res.errno === 0 && res.stdout && res.stdout.trim().startsWith('{')) {
+  async function loadAll() {
+    var r1 = await ksuExec('sh ' + HELPER + ' get_config');
+    if (r1.errno === 0 && r1.stdout && r1.stdout.trim().startsWith('{')) {
       try {
-        var parsed = JSON.parse(res.stdout.trim());
-        cfg = Object.assign({}, DEFAULT_CFG, parsed);
+        cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(r1.stdout.trim()));
         if (!Array.isArray(cfg.items)) cfg.items = [];
-      } catch (e) {
-        toast('Config lỗi, dùng mặc định', true);
-      }
+      } catch (_) {}
     }
+    var r2 = await ksuExec('sh ' + HELPER + ' get_profiles');
+    if (r2.errno === 0 && r2.stdout && r2.stdout.trim().startsWith('{')) {
+      try { profiles = JSON.parse(r2.stdout.trim()) || {}; } catch (_) {}
+    }
+    renderProfiles();
     syncControlsFromCfg();
     renderItems();
     refreshStatus();
   }
 
   async function saveConfig() {
-    var b64 = toBase64Utf8(JSON.stringify(cfg));
-    if (!HAS_KSU) {
-      toast('Chế độ xem thử (không có KSU bridge)', true);
-      return;
-    }
-    var res = await ksuExec("sh " + HELPER + " save_config '" + b64 + "'");
+    if (!HAS_KSU) { toast('Chế độ xem thử ngoài KernelSU', true); return; }
+    var res = await ksuExec("sh " + HELPER + " save_config '" + toB64(JSON.stringify(cfg)) + "'");
     if (res.errno === 0 && res.stdout.indexOf('OK') >= 0) {
       toast('Đã lưu & áp dụng ngay! Thử giữ vân tay mở khoá nhé');
       refreshStatus();
@@ -1210,27 +1326,21 @@ input[type=range] {
 
   async function refreshStatus() {
     var pill = $('statusPill'), st = $('statusText'), body = $('sysStatusBody');
-    if (!HAS_KSU) {
-      pill.classList.add('warn'); st.textContent = 'Demo Mode';
-      body.textContent = 'Đang chạy ngoài KernelSU Manager WebView.';
-      return;
-    }
+    if (!HAS_KSU) { pill.classList.add('warn'); st.textContent = 'Demo'; body.textContent = 'Chạy ngoài KernelSU WebView.'; return; }
     var res = await ksuExec('sh ' + HELPER + ' status');
     try {
       var d = JSON.parse(res.stdout.trim());
-      if (d.mounted) {
-        pill.classList.remove('warn');
-        st.textContent = d.synced ? 'Hoạt động • Hot Reload' : 'Đã mount';
-      } else {
-        pill.classList.add('warn');
-        st.textContent = 'Cần Reboot 1 lần';
-      }
+      if (d.mounted) { pill.classList.remove('warn'); st.textContent = d.synced ? 'Hoạt động • Hot Reload' : 'Đã mount'; }
+      else { pill.classList.add('warn'); st.textContent = 'Cần Reboot 1 lần'; }
       if (d.version) $('curVerText').textContent = d.version + ' (' + d.versionCode + ')';
       body.innerHTML =
-        '• Mount <b>MiuiSystemUI.apk</b>: ' + (d.mounted ? '<span style="color:var(--ok)">Đã áp dụng (' + d.apkSize + ' B)</span>' : '<span style="color:var(--warn)">Chưa mount (khởi động lại máy 1 lần)</span>') + '<br>' +
+        '• Mount <b>MiuiSystemUI.apk</b>: ' + (d.mounted ? '<span style="color:var(--ok)">Đã áp dụng (' + d.apkSize + ' B)</span>' : '<span style="color:var(--warn)">Chưa mount (reboot 1 lần)</span>') + '<br>' +
         '• Đồng bộ <b>Settings.Global</b>: ' + (d.synced ? '<span style="color:var(--ok)">Đã đồng bộ</span>' : '<span style="color:var(--warn)">Chưa lưu</span>') + '<br>' +
-        '• Biên dịch ART (Dexopt): <b>' + escHtml(d.dexopt || 'unknown') + '</b>' + (d.dexopt === 'run-from-apk' ? ' <span style="color:var(--warn)">(nên bấm Tối ưu AOT)</span>' : '') + '<br>' +
-        '• SystemUI PID: <code>' + escHtml(d.sysuiPid || 'N/A') + '</code>';
+        '• Biên dịch ART (Dexopt): <b>' + esc(d.dexopt || 'unknown') + '</b>' + (d.dexopt === 'run-from-apk' ? ' <span style="color:var(--warn)">(bấm Tối ưu AOT)</span>' : '') + '<br>' +
+        '• Cache Icon thật: <b>' + (d.iconCount || 0) + '</b> icon • SystemUI PID: <code>' + esc(d.sysuiPid || 'N/A') + '</code>';
+      if ((d.iconCount || 0) === 0) {
+        ksuExec('sh ' + HELPER + ' export_icons').then(function() { iconBust = Date.now(); iconImgCache = {}; renderItems(); });
+      }
     } catch (e) {
       pill.classList.add('warn'); st.textContent = 'Lỗi kiểm tra';
       body.textContent = res.stdout || res.stderr || 'Không lấy được trạng thái';
@@ -1241,109 +1351,73 @@ input[type=range] {
   async function checkForUpdate(silent) {
     var box = $('updateStatusBox'), clBox = $('updateChangelogBox'), btnUp = $('btnDoUpdate');
     if (!silent) box.innerHTML = 'Đang kiểm tra bản mới từ GitHub (<code>ngdnguyen-dev/HyperFOD</code>)...';
-    btnUp.style.display = 'none';
-    clBox.style.display = 'none';
-    if (!HAS_KSU) {
-      if (!silent) box.innerHTML = 'Chế độ xem thử ngoài KernelSU.';
-      return;
-    }
+    btnUp.style.display = 'none'; clBox.style.display = 'none';
+    if (!HAS_KSU) return;
     var res = await ksuExec('sh ' + HELPER + ' check_update');
     try {
       var d = JSON.parse((res.stdout || '').trim());
-      if (!d.ok) {
-        if (!silent) box.innerHTML = '<span style="color:var(--warn)">' + escHtml(d.error || 'Lỗi kiểm tra cập nhật') + '</span>';
-        return;
-      }
-      var r = d.remote || {};
-      var lCode = Number(d.localCode || 0);
-      var rCode = Number(r.versionCode || 0);
-      var lVer = d.localVersion || 'v1.2.0';
-      var rVer = r.version || '';
-      if (d.changelogB64) {
-        clBox.textContent = fromBase64Utf8(d.changelogB64);
-        clBox.style.display = 'block';
-      }
+      if (!d.ok) { if (!silent) box.innerHTML = '<span style="color:var(--warn)">' + esc(d.error || 'Lỗi kết nối') + '</span>'; return; }
+      var r = d.remote || {}, lCode = Number(d.localCode || 0), rCode = Number(r.versionCode || 0);
+      if (d.changelogB64) { clBox.textContent = fromB64(d.changelogB64); clBox.style.display = 'block'; }
       if (rCode > lCode && r.zipUrl) {
         pendingZipUrl = r.zipUrl;
-        box.innerHTML = '<span style="color:var(--ok);font-weight:700">Có bản cập nhật mới: ' + escHtml(rVer) + '</span> (hiện tại: ' + escHtml(lVer) + ')<br>Tác giả: <b>ngdnguyen</b>';
-        btnUp.textContent = 'Tải & Cài đặt ' + rVer + ' ngay';
+        box.innerHTML = '<span style="color:var(--ok);font-weight:700">Có bản mới: ' + esc(r.version) + '</span> (hiện tại: ' + esc(d.localVersion) + ')';
+        btnUp.textContent = 'Tải & Cài đặt ' + r.version + ' ngay';
         btnUp.style.display = 'inline-flex';
-        if (silent) toast('HyperFOD có bản mới ' + rVer + ' — mở tab Hệ thống để cập nhật!');
+        if (silent) toast('HyperFOD có bản mới ' + r.version + '!');
       } else {
         pendingZipUrl = '';
-        box.innerHTML = '<span style="color:var(--ok)">Đang dùng phiên bản mới nhất: <b>' + escHtml(lVer) + '</b></span><br>Tác giả: <b>ngdnguyen</b> • <code>ngdnguyen-dev/HyperFOD</code>';
-        if (!silent) toast('Bạn đang dùng bản mới nhất (' + lVer + ')');
+        box.innerHTML = '<span style="color:var(--ok)">Đang dùng phiên bản mới nhất: <b>' + esc(d.localVersion || 'v2.0.0') + '</b></span><br>Tác giả: <b>ngdnguyen</b> • <code>ngdnguyen-dev/HyperFOD</code>';
+        if (!silent) toast('Đang dùng bản mới nhất!');
       }
-    } catch (e) {
-      if (!silent) box.innerHTML = '<span style="color:var(--warn)">Lỗi phân tích dữ liệu cập nhật.</span>';
-    }
+    } catch (_) { if (!silent) box.innerHTML = '<span style="color:var(--warn)">Lỗi phân tích dữ liệu cập nhật.</span>'; }
   }
 
-  /* ================= Event Listeners ================= */
+  /* ================= Events ================= */
   document.querySelectorAll('.tabs:not(#modalModeTabs) .tab').forEach(function(btn) {
     btn.onclick = function() {
       document.querySelectorAll('.tabs:not(#modalModeTabs) .tab').forEach(function(b) { b.classList.remove('active'); });
       document.querySelectorAll('.pane').forEach(function(p) { p.classList.remove('active'); });
-      btn.classList.add('active');
-      $('pane-' + btn.dataset.tab).classList.add('active');
+      btn.classList.add('active'); $('pane-' + btn.dataset.tab).classList.add('active');
       if (btn.dataset.tab === 'system') refreshStatus();
     };
   });
-
-  document.querySelectorAll('#modalModeTabs .tab').forEach(function(btn) {
-    btn.onclick = function() { switchModalMode(btn.dataset.mm); };
-  });
+  document.querySelectorAll('#modalModeTabs .tab').forEach(function(btn) { btn.onclick = function() { switchModalMode(btn.dataset.mm); }; });
 
   $('swEnabled').onchange = function() { cfg.enabled = this.checked; drawPreview(); };
   $('swTitle').onchange = function() { cfg.showTitle = this.checked; drawPreview(); };
   $('swSub').onchange = function() { cfg.showSubtitle = this.checked; drawPreview(); };
   $('swSameDelay').onchange = function() { cfg.sameDelayInApp = this.checked; };
+  $('swSpring').onchange = function() { cfg.springOvershoot = this.checked; };
 
-  function updateTotalHold() {
-    var hd = Number(cfg.holdDelayMs != null ? cfg.holdDelayMs : 300);
-    var ld = Number(cfg.loadingDurationMs != null ? cfg.loadingDurationMs : 350);
-    $('vTotalHold').textContent = 'Tổng: ' + (hd + ld) + ' ms (Gốc: 1100 ms)';
-  }
-  $('slHoldDelay').oninput = function() {
-    cfg.holdDelayMs = parseInt(this.value, 10);
-    $('vHoldDelay').textContent = cfg.holdDelayMs + ' ms';
-    updateTotalHold();
-  };
-  $('slLoadDur').oninput = function() {
-    cfg.loadingDurationMs = parseInt(this.value, 10);
-    $('vLoadDur').textContent = cfg.loadingDurationMs + ' ms';
-    updateTotalHold();
-  };
+  document.querySelectorAll('#layoutGrid .opt-card').forEach(function(el) { el.onclick = function() { cfg.layout = el.dataset.layout; syncControlsFromCfg(); }; });
+  document.querySelectorAll('#iconStyleRow .seg-btn').forEach(function(el) { el.onclick = function() { cfg.iconStyle = el.dataset.style; syncControlsFromCfg(); }; });
+  document.querySelectorAll('#hapticRow .seg-btn').forEach(function(el) { el.onclick = function() { cfg.hapticMode = el.dataset.haptic; syncControlsFromCfg(); }; });
 
-  document.querySelectorAll('#layoutGrid .opt-card').forEach(function(el) {
-    el.onclick = function() {
-      cfg.layout = el.dataset.layout;
-      syncControlsFromCfg();
-    };
-  });
-  document.querySelectorAll('#iconStyleRow .seg-btn').forEach(function(el) {
-    el.onclick = function() {
-      cfg.iconStyle = el.dataset.style;
-      syncControlsFromCfg();
-    };
-  });
-
-  function bindSlider(id, key, valId, suffix, transform) {
+  function bindSl(id, key, valId, suffix, xf) {
     $(id).oninput = function() {
       var v = parseFloat(this.value);
-      cfg[key] = transform ? transform(v) : v;
-      $(valId).textContent = (key === 'selectScale' ? v.toFixed(2) : v) + suffix;
+      cfg[key] = xf ? xf(v) : v;
+      $(valId).textContent = (key === 'selectScale' || key === 'springTension' ? v.toFixed(2) : v) + suffix;
+      if (key === 'holdDelayMs' || key === 'loadingDurationMs') {
+        $('vTotalHold').textContent = 'Tổng: ' + (Number(cfg.holdDelayMs||0) + Number(cfg.loadingDurationMs||0)) + ' ms (Gốc: 1100 ms)';
+      }
       drawPreview();
     };
   }
-  bindSlider('slIconSize', 'iconSizeDp', 'vIconSize', ' dp');
-  bindSlider('slRadius', 'circleRadiusDp', 'vRadius', ' dp');
-  bindSlider('slOuter', 'outerRadiusDp', 'vOuter', ' dp');
-  bindSlider('slSpread', 'spreadAngle', 'vSpread', '°');
-  bindSlider('slScale', 'selectScale', 'vScale', 'x');
-  bindSlider('slBlur', 'blurRatio', 'vBlur', '%', function(v) { return v / 100; });
-  bindSlider('slFrosted', 'frostedAlpha', 'vFrosted', '');
-  bindSlider('slHalo', 'haloAlpha', 'vHalo', '');
+  bindSl('slHoldDelay', 'holdDelayMs', 'vHoldDelay', ' ms', Math.round);
+  bindSl('slLoadDur', 'loadingDurationMs', 'vLoadDur', ' ms', Math.round);
+  bindSl('slExpandDur', 'expandDurationMs', 'vExpandDur', ' ms', Math.round);
+  bindSl('slSpringT', 'springTension', 'vSpringT', '');
+  bindSl('slFastSlide', 'fastSlideDp', 'vFastSlide', ' dp', Math.round);
+  bindSl('slIconSize', 'iconSizeDp', 'vIconSize', ' dp', Math.round);
+  bindSl('slRadius', 'circleRadiusDp', 'vRadius', ' dp', Math.round);
+  bindSl('slOuter', 'outerRadiusDp', 'vOuter', ' dp', Math.round);
+  bindSl('slSpread', 'spreadAngle', 'vSpread', '°', Math.round);
+  bindSl('slScale', 'selectScale', 'vScale', 'x');
+  bindSl('slBlur', 'blurRatio', 'vBlur', '%', function(v) { return v / 100; });
+  bindSl('slFrosted', 'frostedAlpha', 'vFrosted', '', Math.round);
+  bindSl('slHalo', 'haloAlpha', 'vHalo', '', Math.round);
 
   $('btnAdd').onclick = function() { openModal(-1); };
   $('btnCloseModal').onclick = closeModal;
@@ -1351,27 +1425,28 @@ input[type=range] {
   $('fType').onchange = updateFormVisibility;
   $('appSearch').oninput = function() { renderAppList(this.value); };
   $('chkAllApps').onchange = function() { loadInstalledApps(this.checked); };
+  $('scSearch').oninput = function() { renderShortcutList(this.value); };
+
+  $('btnTestShell').onclick = async function() {
+    var c = $('fCmd').value.trim(); if (!c) { toast('Nhập lệnh shell trước!', true); return; }
+    toast('Đang chạy thử lệnh root...');
+    var res = await ksuExec("sh " + HELPER + " test_shell '" + toB64(c) + "'");
+    alert('Kết quả (exit ' + res.errno + '):\n' + (res.stdout || res.stderr || '(không có output)'));
+  };
 
   $('btnScanAct').onclick = async function() {
-    var pkg = $('fPkg').value.trim();
-    if (!pkg) { toast('Nhập tên gói (package) trước!', true); return; }
-    $('fType').value = 'activity';
-    updateFormVisibility();
-    var box = $('actListBox');
-    box.style.display = 'block';
-    box.innerHTML = '<div style="padding:10px;color:var(--muted);font-size:11.5px">Đang quét Activity của ' + escHtml(pkg) + '...</div>';
+    var pkg = $('fPkg').value.trim(); if (!pkg) { toast('Nhập Package trước!', true); return; }
+    $('fType').value = 'activity'; updateFormVisibility();
+    var box = $('actListBox'); box.style.display = 'block';
+    box.innerHTML = '<div style="padding:10px;color:var(--muted);font-size:11.5px">Đang quét Activity...</div>';
     var res = await ksuExec("sh " + HELPER + " list_activities '" + pkg.replace(/[^a-zA-Z0-9_.]/g,'') + "'");
     var lines = (res.stdout || '').split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
-    if (!lines.length) {
-      box.innerHTML = '<div style="padding:10px;color:var(--muted);font-size:11.5px">Không tìm thấy Activity nào.</div>';
-      return;
-    }
+    if (!lines.length) { box.innerHTML = '<div style="padding:10px;color:var(--muted);font-size:11.5px">Không tìm thấy Activity.</div>'; return; }
     box.innerHTML = '';
     lines.forEach(function(l) {
       var act = l.indexOf('/') >= 0 ? l.split('/')[1] : l;
-      var r = document.createElement('div');
-      r.className = 'app-row';
-      r.innerHTML = '<div class="ap" style="color:var(--text)">' + escHtml(act) + '</div>';
+      var r = document.createElement('div'); r.className = 'app-row';
+      r.innerHTML = '<div class="ap" style="color:var(--text)">' + esc(act) + '</div>';
       r.onclick = function() { $('fAct').value = act; box.style.display = 'none'; toast('Đã chọn Activity'); };
       box.appendChild(r);
     });
@@ -1389,109 +1464,87 @@ input[type=range] {
       pkg: $('fPkg').value.trim(),
       activity: $('fAct').value.trim(),
       uri: $('fUri').value.trim(),
+      shortcutId: $('fScId').value.trim(),
+      cmd: $('fCmd').value.trim(),
       iconMode: $('fIconMode').value,
       iconColor: editingColor
     };
-    if (t === 'app' && !entry.pkg) { toast('Vui lòng chọn hoặc nhập Package!', true); return; }
-    if (t === 'activity' && (!entry.pkg || !entry.activity)) { toast('Cần nhập Package và Activity!', true); return; }
-    if (t === 'uri' && !entry.uri) { toast('Vui lòng nhập URI / Deep Link!', true); return; }
-    if (!entry.title) {
-      if (t === 'builtin') {
-        var b = BUILTINS.find(function(x) { return x.action === entry.action; });
-        entry.title = b ? b.title : entry.action;
-      } else {
-        entry.title = guessName(entry.pkg || 'Lối tắt');
-      }
-    }
-    if (editingIdx >= 0) cfg.items[editingIdx] = entry;
-    else cfg.items.push(entry);
-    closeModal();
-    renderItems();
-    toast('Đã cập nhật danh sách — nhớ bấm Lưu & Áp dụng');
+    if (t === 'app' && !entry.pkg) { toast('Cần chọn hoặc nhập Package!', true); return; }
+    if (t === 'shortcut' && (!entry.pkg || !entry.shortcutId)) { toast('Cần chọn App Shortcut!', true); return; }
+    if (t === 'shell' && !entry.cmd) { toast('Cần nhập lệnh Shell Root!', true); return; }
+    if (t === 'activity' && (!entry.pkg || !entry.activity)) { toast('Cần nhập Package & Activity!', true); return; }
+    if (t === 'uri' && !entry.uri) { toast('Cần nhập URI!', true); return; }
+    if (!entry.title) entry.title = entry.pkg || (t === 'shell' ? 'Shell Root' : 'Lối tắt');
+    if (editingIdx >= 0) cfg.items[editingIdx] = entry; else cfg.items.push(entry);
+    closeModal(); renderItems();
+    toast('Đã cập nhật — bấm Lưu & Áp dụng ngay!');
   };
 
   $('btnSave').onclick = saveConfig;
   $('btnRefreshStatus').onclick = refreshStatus;
   $('btnCheckUpdate').onclick = function() { checkForUpdate(false); };
+  $('btnSaveProfile').onclick = saveCurrentAsProfile;
+
+  $('btnRefreshIcons').onclick = async function() {
+    toast('Đang trích xuất icon thật của tất cả ứng dụng...');
+    await ksuExec('sh ' + HELPER + ' export_icons');
+    iconBust = Date.now(); iconImgCache = {};
+    renderItems(); refreshStatus();
+    toast('Đã làm mới toàn bộ icon app!');
+  };
 
   $('btnDoUpdate').onclick = async function() {
-    if (!pendingZipUrl) return;
-    if (!confirm('Tải và cài đặt bản cập nhật mới qua KernelSU?')) return;
-    var btn = $('btnDoUpdate');
-    btn.disabled = true; btn.textContent = 'Đang tải & cài đặt...';
+    if (!pendingZipUrl || !confirm('Tải và cài đặt bản cập nhật mới qua KernelSU?')) return;
+    var btn = $('btnDoUpdate'); btn.disabled = true; btn.textContent = 'Đang tải & tự patch trên máy...';
     var res = await ksuExec("sh " + HELPER + " self_update '" + pendingZipUrl.replace(/'/g, '') + "'");
     btn.disabled = false;
     if (res.errno === 0) {
       btn.style.display = 'none';
-      $('updateStatusBox').innerHTML = '<span style="color:var(--ok);font-weight:700">Cài đặt cập nhật thành công! Hãy khởi động lại máy để áp dụng.</span>';
-      toast('Đã cài xong bản cập nhật! Hãy reboot máy');
+      $('updateStatusBox').innerHTML = '<span style="color:var(--ok);font-weight:700">Cập nhật thành công! Hãy khởi động lại máy.</span>';
+      toast('Cài xong bản mới! Hãy reboot máy');
     } else {
-      btn.textContent = 'Thử tải & cài lại';
-      toast('Lỗi cập nhật: ' + (res.stderr || res.stdout), true);
+      btn.textContent = 'Thử lại'; toast('Lỗi cập nhật: ' + (res.stderr || res.stdout), true);
     }
   };
 
   $('btnCompileSysUI').onclick = async function() {
-    toast('Đang tối ưu biên dịch AOT (chờ ~15 giây)...');
+    toast('Đang tối ưu AOT speed (chờ ~15 giây)...');
     var res = await ksuExec('sh ' + HELPER + ' compile_sysui');
-    if (res.errno === 0) {
-      toast('Đã tối ưu xong! Khởi động lại SystemUI để áp dụng');
-      refreshStatus();
-    } else {
-      toast('Lỗi biên dịch AOT', true);
-    }
+    toast(res.errno === 0 ? 'Tối ưu AOT xong!' : 'Lỗi tối ưu AOT', res.errno !== 0);
+    refreshStatus();
   };
-
   $('btnRestartSysUI').onclick = async function() {
     if (!confirm('Khởi động lại SystemUI (màn hình sẽ chớp 2 giây)?')) return;
     await ksuExec('sh ' + HELPER + ' restart_sysui');
     toast('Đang khởi động lại SystemUI...');
   };
-
   $('btnReset').onclick = async function() {
-    if (!confirm('Khôi phục toàn bộ cài đặt về mặc định?')) return;
+    if (!confirm('Khôi phục cài đặt mặc định?')) return;
     var res = await ksuExec('sh ' + HELPER + ' reset');
     cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
-    if (res.errno === 0 && res.stdout.trim().startsWith('{')) {
-      try { cfg = JSON.parse(res.stdout.trim()); } catch (_) {}
-    }
-    syncControlsFromCfg();
-    renderItems();
-    toast('Đã khôi phục mặc định & áp dụng!');
+    if (res.errno === 0 && res.stdout.trim().startsWith('{')) { try { cfg = JSON.parse(res.stdout.trim()); } catch (_) {} }
+    activeProfileName = ''; syncControlsFromCfg(); renderItems(); renderProfiles();
+    toast('Đã khôi phục mặc định!');
   };
-
   $('btnExport').onclick = function() {
     var txt = JSON.stringify(cfg, null, 2);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function() { toast('Đã sao chép JSON vào clipboard'); });
-    } else {
-      prompt('Sao chép JSON cấu hình:', txt);
-    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function() { toast('Đã copy JSON'); });
+    else prompt('JSON cấu hình:', txt);
   };
-
   $('btnImport').onclick = function() {
-    var txt = prompt('Dán JSON cấu hình vào đây:');
-    if (!txt) return;
-    try {
-      var parsed = JSON.parse(txt);
-      cfg = Object.assign({}, DEFAULT_CFG, parsed);
-      syncControlsFromCfg();
-      renderItems();
-      toast('Đã nhập JSON — bấm Lưu & Áp dụng!');
-    } catch (e) {
-      toast('JSON không hợp lệ!', true);
-    }
+    var txt = prompt('Dán JSON cấu hình:'); if (!txt) return;
+    try { cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(txt)); syncControlsFromCfg(); renderItems(); toast('Đã nhập JSON — bấm Lưu!'); }
+    catch (_) { toast('JSON không hợp lệ!', true); }
   };
-
   $('btnLoadLogs').onclick = async function() {
-    $('logBox').textContent = 'Đang tải logcat...';
+    $('logBox').textContent = 'Đang tải log...';
     var res = await ksuExec('sh ' + HELPER + ' logs');
-    $('logBox').textContent = (res.stdout && res.stdout.trim()) ? res.stdout.trim() : '(Chưa có log nào — hãy thử giữ vân tay mở khoá trước)';
+    $('logBox').textContent = (res.stdout && res.stdout.trim()) ? res.stdout.trim() : '(Chưa có log nào)';
   };
 
   try { if (HAS_KSU && window.ksu.fullScreen) window.ksu.fullScreen(true); } catch (_) {}
   initModalStatic();
-  loadConfig();
+  loadAll();
   setTimeout(function() { checkForUpdate(true); }, 1200);
 })();
 </script>

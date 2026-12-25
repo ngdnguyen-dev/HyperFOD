@@ -13,9 +13,14 @@
   "frostedAlpha": 56,
   "showTitle": true,
   "showSubtitle": true,
-  "holdDelayMs": 300,
-  "loadingDurationMs": 350,
+  "holdDelayMs": 280,
+  "loadingDurationMs": 320,
   "sameDelayInApp": true,
+  "expandDurationMs": 150,
+  "springOvershoot": true,
+  "springTension": 1.35,
+  "fastSlideDp": 52,
+  "hapticMode": "medium",
   "items": [
     {
       "id": "qr",
@@ -27,6 +32,8 @@
       "pkg": "",
       "activity": "",
       "uri": "",
+      "shortcutId": "",
+      "cmd": "",
       "iconMode": "vector",
       "iconColor": "#3B82F6"
     },
@@ -40,6 +47,8 @@
       "pkg": "",
       "activity": "",
       "uri": "",
+      "shortcutId": "",
+      "cmd": "",
       "iconMode": "vector",
       "iconColor": "#F59E0B"
     },
@@ -53,6 +62,8 @@
       "pkg": "",
       "activity": "",
       "uri": "",
+      "shortcutId": "",
+      "cmd": "",
       "iconMode": "vector",
       "iconColor": "#10B981"
     },
@@ -66,6 +77,8 @@
       "pkg": "",
       "activity": "",
       "uri": "",
+      "shortcutId": "",
+      "cmd": "",
       "iconMode": "vector",
       "iconColor": "#EC4899"
     },
@@ -79,6 +92,8 @@
       "pkg": "",
       "activity": "",
       "uri": "",
+      "shortcutId": "",
+      "cmd": "",
       "iconMode": "vector",
       "iconColor": "#8B5CF6"
     }

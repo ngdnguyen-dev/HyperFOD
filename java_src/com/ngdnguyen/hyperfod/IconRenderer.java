@@ -11,6 +11,7 @@ import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
@@ -19,9 +20,11 @@ import android.text.TextUtils;
 import java.io.File;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public final class IconRenderer {
-    private static final int MAX_CACHE = 40;
+    private static final int MAX_CACHE = 64;
     private static final LinkedHashMap<String, Bitmap> CACHE = new LinkedHashMap<String, Bitmap>(MAX_CACHE, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Bitmap> eldest) {
@@ -29,15 +32,38 @@ public final class IconRenderer {
         }
     };
 
-    public static synchronized Bitmap renderIcon(Context ctx, HyperFodConfig.ShortcutEntry e, HyperFodConfig cfg, int sizePx, boolean torchOn) {
+    private static final ExecutorService PREWARM_EXEC = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "HyperFOD-IconPrewarm");
+        t.setPriority(Thread.MIN_PRIORITY);
+        return t;
+    });
+
+    public static void prewarmAsync(final Context ctx, final HyperFodConfig cfg) {
+        if (ctx == null || cfg == null || !cfg.enabled) return;
+        PREWARM_EXEC.execute(() -> {
+            try {
+                float density = ctx.getResources().getDisplayMetrics().density;
+                int sizePx = Math.max(48, Math.min((int) (cfg.iconSizeDp * density), 320));
+                for (HyperFodConfig.ShortcutEntry e : cfg.items) {
+                    if (e != null && e.enabled) {
+                        renderIcon(ctx, e, cfg, sizePx, false);
+                    }
+                }
+            } catch (Throwable ignored) {}
+        });
+    }
+
+    public static Bitmap renderIcon(Context ctx, HyperFodConfig.ShortcutEntry e, HyperFodConfig cfg, int sizePx, boolean torchOn) {
         int s = Math.max(48, Math.min(sizePx, 320));
         String key = e.id + "|" + e.type + "|" + e.action + "|" + e.pkg + "|" + e.activity
-                + "|" + e.iconMode + "|" + e.customIcon + "|" + e.iconColor
+                + "|" + e.shortcutId + "|" + e.iconMode + "|" + e.customIcon + "|" + e.iconColor
                 + "|" + cfg.iconStyle + "|" + cfg.frostedAlpha + "|" + s
                 + "|" + ("flashlight".equals(e.action) ? (torchOn ? "1" : "0") : "");
-        Bitmap cached = CACHE.get(key);
-        if (cached != null && !cached.isRecycled()) {
-            return cached;
+        synchronized (CACHE) {
+            Bitmap cached = CACHE.get(key);
+            if (cached != null && !cached.isRecycled()) {
+                return cached;
+            }
         }
 
         Bitmap raw = loadSourceBitmap(ctx, e, s, torchOn);
@@ -45,12 +71,13 @@ public final class IconRenderer {
         if (raw != null && raw != styled) {
             raw.recycle();
         }
-        CACHE.put(key, styled);
+        synchronized (CACHE) {
+            CACHE.put(key, styled);
+        }
         return styled;
     }
 
     private static Bitmap loadSourceBitmap(Context ctx, HyperFodConfig.ShortcutEntry e, int sizePx, boolean torchOn) {
-        // 1. Custom PNG icon file
         if ("custom".equals(e.iconMode) && !TextUtils.isEmpty(e.customIcon)) {
             File f = new File(e.customIcon);
             if (f.exists() && f.canRead()) {
@@ -63,7 +90,6 @@ public final class IconRenderer {
             }
         }
 
-        // 2. App or Activity icon via PackageManager
         if (!"vector".equals(e.iconMode) && !TextUtils.isEmpty(e.pkg)) {
             PackageManager pm = ctx.getPackageManager();
             Drawable d = null;
@@ -83,7 +109,6 @@ public final class IconRenderer {
             }
         }
 
-        // 3. Crisp Canvas-drawn vector icon for built-in actions / fallback
         return drawVectorIcon(e, sizePx, torchOn);
     }
 
@@ -108,7 +133,6 @@ public final class IconRenderer {
         float radius = "squircle".equals(style) ? (size * 0.26f) : half;
 
         if ("frosted".equals(style)) {
-            // Soft dark-glass + specular frosted backdrop (HyperOS glass style)
             Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
             int topAlpha = Math.min(235, frostedAlpha + (activeGlow ? 80 : 38));
             int botAlpha = Math.min(210, Math.max(20, frostedAlpha));
@@ -121,27 +145,23 @@ public final class IconRenderer {
                     Shader.TileMode.CLAMP));
             c.drawRoundRect(bounds, radius, radius, bg);
 
-            // Subtle dark base layer for contrast on bright wallpapers
             Paint darkTint = new Paint(Paint.ANTI_ALIAS_FLAG);
             darkTint.setColor(activeGlow ? 0x22F59E0B : 0x3A111827);
             c.drawRoundRect(bounds, radius, radius, darkTint);
 
-            // Draw inner icon centered & clipped neatly
             if (src != null) {
                 float inset = size * 0.17f;
                 RectF inner = new RectF(inset, inset, size - inset, size - inset);
-                Bitmap innerScaled = Bitmap.createScaledBitmap(src, (int) Math.max(1, inner.width()), (int) Math.max(1, inner.height()), true);
                 Paint ip = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
                 c.save();
                 Path clip = new Path();
                 clip.addRoundRect(inner, inner.width() * 0.24f, inner.height() * 0.24f, Path.Direction.CW);
                 c.clipPath(clip);
-                c.drawBitmap(innerScaled, inner.left, inner.top, ip);
+                // Direct rect-to-rect draw avoids intermediate Bitmap allocation!
+                c.drawBitmap(src, new Rect(0, 0, src.getWidth(), src.getHeight()), inner, ip);
                 c.restore();
-                if (innerScaled != src) innerScaled.recycle();
             }
 
-            // Specular glass rim
             Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
             rim.setStyle(Paint.Style.STROKE);
             rim.setStrokeWidth(Math.max(1.5f, size * 0.025f));
@@ -155,7 +175,6 @@ public final class IconRenderer {
             return out;
         }
 
-        // "circle" or "squircle": full-bleed masked icon + crisp subtle border
         if (src != null) {
             BitmapShader shader = new BitmapShader(src, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -181,11 +200,8 @@ public final class IconRenderer {
             accent = 0xFFF59E0B;
         }
 
-        // Vibrant circular/rounded badge background
         Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        int topC = blend(accent, 0xFFFFFFFF, 0.18f);
-        int botC = blend(accent, 0xFF000000, 0.22f);
-        bg.setShader(new LinearGradient(0, 0, 0, size, topC, botC, Shader.TileMode.CLAMP));
+        bg.setShader(new LinearGradient(0, 0, 0, size, blend(accent, 0xFFFFFFFF, 0.18f), blend(accent, 0xFF000000, 0.22f), Shader.TileMode.CLAMP));
         c.drawRoundRect(new RectF(0, 0, size, size), size * 0.28f, size * 0.28f, bg);
 
         Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -199,12 +215,14 @@ public final class IconRenderer {
         fill.setColor(Color.WHITE);
         fill.setStyle(Paint.Style.FILL);
 
-        float cx = size * 0.5f;
-        float cy = size * 0.5f;
-        float u = size * 0.01f;
+        float cx = size * 0.5f, cy = size * 0.5f, u = size * 0.01f;
 
-        if ("flashlight".equals(action)) {
-            // Flashlight body + rays
+        if ("shell".equals(e.type)) {
+            // Terminal >_ glyph
+            c.drawLine(cx - 22 * u, cy - 12 * u, cx - 6 * u, cy, stroke);
+            c.drawLine(cx - 22 * u, cy + 12 * u, cx - 6 * u, cy, stroke);
+            c.drawLine(cx + 2 * u, cy + 12 * u, cx + 22 * u, cy + 12 * u, stroke);
+        } else if ("flashlight".equals(action)) {
             c.drawRoundRect(new RectF(cx - 10 * u, cy - 4 * u, cx + 10 * u, cy + 26 * u), 4 * u, 4 * u, fill);
             Path head = new Path();
             head.moveTo(cx - 15 * u, cy - 18 * u);
@@ -213,14 +231,11 @@ public final class IconRenderer {
             head.lineTo(cx - 10 * u, cy - 4 * u);
             head.close();
             c.drawPath(head, fill);
-            // Light rays
             c.drawLine(cx, cy - 26 * u, cx, cy - 33 * u, stroke);
             c.drawLine(cx - 14 * u, cy - 24 * u, cx - 20 * u, cy - 30 * u, stroke);
             c.drawLine(cx + 14 * u, cy - 24 * u, cx + 20 * u, cy - 30 * u, stroke);
         } else if ("xiaomi_qr".equals(action)) {
-            float r = 24 * u;
-            float l = 11 * u;
-            // 4 corner brackets
+            float r = 24 * u, l = 11 * u;
             c.drawLine(cx - r, cy - r + l, cx - r, cy - r, stroke);
             c.drawLine(cx - r, cy - r, cx - r + l, cy - r, stroke);
             c.drawLine(cx + r - l, cy - r, cx + r, cy - r, stroke);
@@ -229,7 +244,6 @@ public final class IconRenderer {
             c.drawLine(cx - r, cy + r, cx - r + l, cy + r, stroke);
             c.drawLine(cx + r - l, cy + r, cx + r, cy + r, stroke);
             c.drawLine(cx + r, cy + r - l, cx + r, cy + r, stroke);
-            // Center scan line
             c.drawLine(cx - 16 * u, cy, cx + 16 * u, cy, stroke);
         } else if ("search".equals(action)) {
             c.drawCircle(cx - 5 * u, cy - 5 * u, 16 * u, stroke);
@@ -239,7 +253,6 @@ public final class IconRenderer {
             c.drawLine(cx - 22 * u, cy - 6 * u, cx + 22 * u, cy - 6 * u, stroke);
             c.drawLine(cx - 10 * u, cy - 25 * u, cx - 10 * u, cy - 14 * u, stroke);
             c.drawLine(cx + 10 * u, cy - 25 * u, cx + 10 * u, cy - 14 * u, stroke);
-            // Plus sign inside
             c.drawLine(cx - 8 * u, cy + 8 * u, cx + 8 * u, cy + 8 * u, stroke);
             c.drawLine(cx, cy, cx, cy + 16 * u, stroke);
         } else if ("camera".equals(action) || "video".equals(action)) {
@@ -249,6 +262,23 @@ public final class IconRenderer {
         } else if ("screenshot".equals(action)) {
             c.drawRoundRect(new RectF(cx - 22 * u, cy - 18 * u, cx + 22 * u, cy + 18 * u), 5 * u, 5 * u, stroke);
             c.drawCircle(cx, cy, 6 * u, fill);
+        } else if ("dnd_toggle".equals(action)) {
+            c.drawCircle(cx, cy, 22 * u, stroke);
+            c.drawLine(cx - 12 * u, cy, cx + 12 * u, cy, stroke);
+        } else if ("autorotate_toggle".equals(action)) {
+            c.drawArc(new RectF(cx - 20 * u, cy - 20 * u, cx + 20 * u, cy + 20 * u), 30, 290, false, stroke);
+            c.drawCircle(cx + 16 * u, cy - 10 * u, 4 * u, fill);
+        } else if ("max_brightness".equals(action)) {
+            c.drawCircle(cx, cy, 11 * u, fill);
+            for (int a = 0; a < 360; a += 45) {
+                double rad = Math.toRadians(a);
+                c.drawLine(cx + (float) Math.cos(rad) * 18 * u, cy + (float) Math.sin(rad) * 18 * u,
+                        cx + (float) Math.cos(rad) * 25 * u, cy + (float) Math.sin(rad) * 25 * u, stroke);
+            }
+        } else if ("lock_screen".equals(action)) {
+            c.drawRoundRect(new RectF(cx - 18 * u, cy - 4 * u, cx + 18 * u, cy + 22 * u), 6 * u, 6 * u, stroke);
+            c.drawArc(new RectF(cx - 11 * u, cy - 22 * u, cx + 11 * u, cy + 4 * u), 180, 180, false, stroke);
+            c.drawCircle(cx, cy + 9 * u, 3.5f * u, fill);
         } else if ("media_play_pause".equals(action)) {
             Path tri = new Path();
             tri.moveTo(cx - 18 * u, cy - 16 * u);
@@ -266,6 +296,14 @@ public final class IconRenderer {
             tri.close();
             c.drawPath(tri, fill);
             c.drawRoundRect(new RectF(cx + 12 * u, cy - 16 * u, cx + 20 * u, cy + 16 * u), 3 * u, 3 * u, fill);
+        } else if ("media_prev".equals(action)) {
+            Path tri = new Path();
+            tri.moveTo(cx + 18 * u, cy - 16 * u);
+            tri.lineTo(cx - 6 * u, cy);
+            tri.lineTo(cx + 18 * u, cy + 16 * u);
+            tri.close();
+            c.drawPath(tri, fill);
+            c.drawRoundRect(new RectF(cx - 20 * u, cy - 16 * u, cx - 12 * u, cy + 16 * u), 3 * u, 3 * u, fill);
         } else if ("ringer_toggle".equals(action)) {
             c.drawArc(new RectF(cx - 16 * u, cy - 22 * u, cx + 16 * u, cy + 14 * u), 180, 180, false, stroke);
             c.drawLine(cx - 16 * u, cy - 4 * u, cx - 20 * u, cy + 12 * u, stroke);
@@ -300,7 +338,6 @@ public final class IconRenderer {
             c.drawLine(cx, cy, cx, cy - 12 * u, stroke);
             c.drawLine(cx, cy, cx + 9 * u, cy + 5 * u, stroke);
         } else {
-            // Generic shortcut / URI star/bolt or first letter
             String letter = (!TextUtils.isEmpty(e.title)) ? e.title.substring(0, 1).toUpperCase() : "★";
             Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
             tp.setColor(Color.WHITE);
@@ -308,17 +345,16 @@ public final class IconRenderer {
             tp.setTextSize(size * 0.44f);
             tp.setFakeBoldText(true);
             Paint.FontMetrics fm = tp.getFontMetrics();
-            float ty = cy - (fm.ascent + fm.descent) / 2f;
-            c.drawText(letter, cx, ty, tp);
+            c.drawText(letter, cx, cy - (fm.ascent + fm.descent) / 2f, tp);
         }
         return out;
     }
 
     private static int blend(int c1, int c2, float ratio) {
         float inv = 1f - ratio;
-        int r = (int) (Color.red(c1) * inv + Color.red(c2) * ratio);
-        int g = (int) (Color.green(c1) * inv + Color.green(c2) * ratio);
-        int b = (int) (Color.blue(c1) * inv + Color.blue(c2) * ratio);
-        return Color.rgb(r, g, b);
+        return Color.rgb(
+                (int) (Color.red(c1) * inv + Color.red(c2) * ratio),
+                (int) (Color.green(c1) * inv + Color.green(c2) * ratio),
+                (int) (Color.blue(c1) * inv + Color.blue(c2) * ratio));
     }
 }

@@ -1,7 +1,7 @@
 id=hyperfod
-name=HyperFOD
-version=v1.2.0
-versionCode=120
+name=HyperFOD (Universal)
+version=v2.0.0
+versionCode=200
 author=ngdnguyen
-description=Tuỳ biến lối tắt khi giữ vân tay mở khoá cho HyperOS 4 (không cần LSPosed), có WebUI chỉnh trực tiếp, chỉnh thời gian giữ & tự kiểm tra cập nhật.
+description=Tuỳ biến lối tắt vân tay HyperOS (không cần LSPosed): Universal tự patch trên máy (~1.3 MB), WebUI icon thật, App Shortcuts, Shell Root, Profiles, hiệu ứng lò xo & tự cập nhật.
 updateJson=https://raw.githubusercontent.com/ngdnguyen-dev/HyperFOD/main/update.json

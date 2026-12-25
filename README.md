@@ -1,51 +1,46 @@
-# HyperFOD
+# HyperFOD (Universal)
 
-**Module KernelSU / Magisk / APatch tuỳ biến lối tắt vân tay (FOD Quick Open) cho Xiaomi HyperOS — không cần LSPosed, cấu hình trực tiếp bằng WebUI & áp dụng ngay không cần khởi động lại.**
+**Module KernelSU / Magisk / APatch tuỳ biến lối tắt vân tay (FOD Quick Open) cho Xiaomi HyperOS — không cần LSPosed, gói cài đặt Universal siêu nhẹ (~1.3 MB) tự patch trực tiếp trên điện thoại, cấu hình bằng WebUI với Icon thật & áp dụng ngay không cần reboot.**
 
 > Tác giả: **ngdnguyen** (`ngdnguyen-dev`)
 
 ---
 
-## Tính năng chính
+## Tính năng nổi bật (v2.0.0 Universal)
 
-- **Không cần LSPosed / Xposed**: Patch nhẹ trực tiếp `MiuiSystemUI.apk` (chỉ 6 hook nhỏ + `classes5.dex`), giữ nguyên độ sạch khi ẩn root (`SUSFS`, `ReZygisk`, `TrickyStore`, `HMA-OSS`).
-- **Hot Reload tức thì**: Mọi thay đổi trong WebUI lưu thẳng vào `Settings.Global` và áp dụng ngay ở lần giữ vân tay tiếp theo — không cần reboot hay restart SystemUI.
-- **Tối đa 12 lối tắt linh hoạt**:
-  - **15 chức năng tích hợp sẵn**: Quét mã QR Xiaomi, Bật/Tắt Đèn pin trực tiếp, Tìm kiếm, Máy ảnh, Quay video, Thêm sự kiện Lịch, Chụp màn hình, Chuyển Chuông/Rung/Im lặng, Phát/Tạm dừng nhạc, Bài tiếp theo, Máy tính, Ghi chú, Đồng hồ, Cài đặt, Wi-Fi.
-  - **Chọn ứng dụng đã cài**: Bộ quét `hyperfod_tool.dex` đọc trực tiếp từ `PackageManager` hiển thị đầy đủ 100% tên gốc (Việt / Trung / Anh) + tuỳ chọn hiển thị cả app hệ thống/ẩn.
-  - **Chế độ nâng cao**: Quét & mở thẳng **Activity cụ thể** (ví dụ màn hình quét QR ngân hàng/Zalo) hoặc **URI / Deep Link** (`https://`, `tel:`, `intent:...`).
-  - Hỗ trợ vượt **Khoá ứng dụng (AppLock)** bằng chính vân tay đang mở.
-- **4 kiểu bố cục (Layout)** & **4 chất liệu icon**:
-  - Bố cục: **Cung tròn cổ điển**, **Vòng tròn đồng tâm**, **Tổ ong 2 tầng**, **Lưới nổi** (có **Live Preview** trực quan trong WebUI).
-  - Chất liệu icon: **Kính mờ HyperOS (Frosted Glass)**, **Tròn**, **Bo góc (Squircle)**, **Icon gốc**, tuỳ chỉnh kích thước, bán kính, góc mở, độ mờ nền Blur và màu vòng chọn.
-- **Tuỳ chỉnh thời gian ấn giữ**:
-  - Chỉnh **độ trễ kích hoạt** (`50 – 1200 ms`, gốc HyperOS `500 ms` / `1000 ms` khi đang mở app).
-  - Chỉnh **thời gian vòng tải bung menu** (`0 – 1000 ms`, gốc HyperOS `600 ms`).
-- **Tự động kiểm tra & cài cập nhật**:
-  - Hỗ trợ `updateJson` trực tiếp trong KernelSU Manager.
-  - Có nút **Kiểm tra cập nhật** và **Tải & Cài đặt ngay** ngay trong WebUI.
-- **Tự tối ưu hiệu năng**: Tự động biên dịch ART AOT (`speed`) cho `MiuiSystemUI` sau reboot để tốc độ mở khoá vân tay luôn mượt như gốc.
+- **Universal On-Device Patcher (~1.3 MB thay vì 64 MB):**
+  - Tự động trích `MiuiSystemUI.apk` gốc ngay trên máy người dùng khi flash, patch bytecode bằng `dexlib2` và tự `zipalign` 4-byte chuẩn bằng pure Java.
+  - Không còn phụ thuộc 1 bản ROM cố định, tương thích nhiều máy Xiaomi / Redmi / POCO chạy HyperOS và tự huỷ an toàn nếu không tìm thấy hook (chống bootloop).
+- **Không cần LSPosed / Xposed:** giữ nguyên độ sạch cho bộ ẩn root (`SUSFS`, `ReZygisk`, `TrickyStore`, `HMA-OSS`).
+- **Tối ưu hiệu năng & Cảm giác mượt mà:**
+  - **Background Icon Pre-warm & Cache** (nạp sẵn icon trên luồng nền, không khựng khi bung 10–12 app).
+  - **Chỉnh thời gian ấn giữ:** độ trễ kích hoạt (`50–1200 ms`), thời gian vòng tải (`0–1000 ms`), giữ nhanh cả khi đang mở app.
+  - **Hiệu ứng lò xo (`OvershootInterpolator`) & tốc độ bung (`50–350 ms`)**.
+  - **Độ nhạy Trượt nhanh (`Fast-Slide`):** vuốt thẳng khỏi vùng vân tay để bung menu tức thì.
+  - **Tuỳ chỉnh rung Haptic:** Tắt / Nhẹ / Vừa / Mạnh.
+  - Tự động biên dịch ART AOT (`speed`) cho `MiuiSystemUI` sau reboot.
+- **WebUI hiện đại & Đầy đủ tiện ích:**
+  - **Icon thật 100% của ứng dụng** ngay trong danh sách chọn app và trên khung **Xem trước trực tiếp (Live Preview)**.
+  - **100% tên gốc Việt / Trung / Anh** cho mọi ứng dụng + tuỳ chọn hiện app hệ thống/ẩn.
+  - **App Shortcuts:** đọc và mở trực tiếp lối tắt ẩn của app (Quét QR, Chuyển tiền, Ghi chú mới...) qua `LauncherApps`.
+  - **Lệnh Shell Root (`type: "shell"`):** chạy script/lệnh root trực tiếp khi vuốt vân tay qua daemon `inotifyd` 0% CPU.
+  - **20 chức năng tích hợp sẵn:** Quét QR Xiaomi, Đèn pin, Tìm kiếm, Máy ảnh, Quay video, Lịch, Chụp màn hình, Chế độ chuông, Không làm phiền (DND), Tự xoay, Sáng tối đa, Khoá màn hình, Media (Play/Pause/Next/Prev), Máy tính, Ghi chú, Đồng hồ, Cài đặt, Wi-Fi.
+  - **Quản lý nhiều Bộ cấu hình (Profiles):** chuyển đổi nhanh bộ lối tắt chỉ 1 chạm.
+  - **Tự kiểm tra & cài cập nhật:** hỗ trợ `updateJson` của KernelSU Manager và nút cập nhật 1 chạm ngay trong WebUI.
 
 ---
 
 ## Cài đặt
 
-### Yêu cầu
-- Máy Xiaomi / Redmi chạy **HyperOS** có vân tay dưới màn hình (bản Release dựng sẵn dành cho **Redmi Turbo 3 `peridot` – HyperOS 4.0 `OS4.0.3.0.XNPCNXM` / Android 17**).
-- Đã root bằng **KernelSU / KernelSU-Next / APatch / Magisk** và đã cài **DisableApkVerification** (tắt kiểm tra chữ ký APK hệ thống).
-
-### Cách cài
-1. Tải file `HyperFOD_vX.Y.Z.zip` mới nhất tại mục **[Releases](https://github.com/ngdnguyen-dev/HyperFOD/releases)**.
-2. Flash qua KernelSU Manager (hoặc Magisk / APatch) rồi **khởi động lại máy 1 lần**.
-3. Mở **KernelSU Manager → Mô-đun → HyperFOD → WebUI** để thêm app, đổi bố cục, chỉnh thời gian giữ và bấm **Lưu & Áp dụng ngay**.
-4. Từ **màn hình khoá / AOD**, chạm giữ vân tay mở khoá thêm một chút (~0.3–0.6s tuỳ chỉnh) để bung vòng lối tắt và trượt ngón tay để mở.
+1. Tải file `HyperFOD_v2.0.0_Universal.zip` (~1.3 MB) tại mục **[Releases](https://github.com/ngdnguyen-dev/HyperFOD/releases)**.
+2. Đảm bảo máy đã bật **DisableApkVerification** (tắt kiểm tra chữ ký APK hệ thống).
+3. Flash qua **KernelSU / KernelSU-Next / APatch / Magisk** (quá trình tự patch mất khoảng 10–20 giây), sau đó **khởi động lại máy 1 lần**.
+4. Mở **WebUI** của module **HyperFOD** để tuỳ biến lối tắt, bố cục, tốc độ giữ & lưu áp dụng ngay không cần reboot!
 
 ---
 
-## Tự build cho máy / bản ROM HyperOS khác
+## Tự build từ mã nguồn
 
 ```bash
-python scripts/build_module.py --apk path/to/MiuiSystemUI.apk --out dist/HyperFOD_v1.2.0.zip
+python scripts/build_module.py --out dist/HyperFOD_v2.0.0_Universal.zip
 ```
-
-Yêu cầu trên máy tính: JDK 11+, Android SDK (`android.jar`, `d8`, `zipalign`), `smali` & `baksmali`.
