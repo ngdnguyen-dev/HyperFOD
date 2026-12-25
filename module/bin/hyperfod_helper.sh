@@ -108,10 +108,37 @@ case "$1" in
             cat "$CFG_FILE"
         else echo "{}"; fi
         ;;
+    init_bundle)
+        cfg_b64=""
+        if [ -f "$CFG_FILE" ]; then cfg_b64=$(base64 "$CFG_FILE" | tr -d '\r\n')
+        elif [ -f "$MODDIR/config.default.json" ]; then cfg_b64=$(base64 "$MODDIR/config.default.json" | tr -d '\r\n'); fi
+        prof_b64=""
+        [ -f "$PROFILES_FILE" ] && prof_b64=$(base64 "$PROFILES_FILE" | tr -d '\r\n')
+        apk_size=$(stat -c %s /system_ext/priv-app/MiuiSystemUI/MiuiSystemUI.apk 2>/dev/null || echo 0)
+        mod_apk="$MODDIR/system_ext/priv-app/MiuiSystemUI/MiuiSystemUI.apk"
+        [ -f "$mod_apk" ] || mod_apk="$MODDIR/system/system_ext/priv-app/MiuiSystemUI/MiuiSystemUI.apk"
+        mod_size=$(stat -c %s "$mod_apk" 2>/dev/null || echo 0)
+        mounted=0
+        [ "$apk_size" = "$mod_size" ] && [ "$mod_size" != "0" ] && mounted=1
+        ver=$(read_prop version)
+        vcode=$(read_prop versionCode)
+        [ -z "$vcode" ] && vcode=0
+        echo "{\"cfgB64\":\"$cfg_b64\",\"profB64\":\"$prof_b64\",\"mounted\":$mounted,\"version\":\"$ver\",\"versionCode\":$vcode}"
+        ;;
     list_apps)
+        cache_f="$MODDIR/apps_launcher.cache"
+        [ "$2" = "all" ] && cache_f="$MODDIR/apps_all.cache"
+        if [ "$3" != "refresh" ] && [ -s "$cache_f" ]; then
+            cat "$cache_f"
+            exit 0
+        fi
         if [ -f "$TOOL_DEX" ]; then
             out=$(CLASSPATH="$TOOL_DEX" app_process64 / com.ngdnguyen.hyperfod.HyperFodTool apps "$2" 2>/dev/null)
-            if [ -n "$out" ]; then printf '%s\n' "$out"; exit 0; fi
+            if [ -n "$out" ]; then
+                printf '%s\n' "$out" > "$cache_f"
+                printf '%s\n' "$out"
+                exit 0
+            fi
         fi
         cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.LAUNCHER --brief 2>/dev/null \
             | grep -E '^[[:space:]]+[a-zA-Z0-9_]+(\.[a-zA-Z0-9_]+)+/' \
@@ -119,6 +146,7 @@ case "$1" in
         ;;
     export_icons)
         mkdir -p "$ICONS_DIR"
+        rm -f "$MODDIR/apps_launcher.cache" "$MODDIR/apps_all.cache" 2>/dev/null || true
         if [ -f "$TOOL_DEX" ]; then
             CLASSPATH="$TOOL_DEX" app_process64 / com.ngdnguyen.hyperfod.HyperFodTool icons "$ICONS_DIR" 2>/dev/null
         fi

@@ -6,11 +6,11 @@
 <title>HyperFOD v2.0 — ngdnguyen</title>
 <style>
 :root {
-  --bg: #090c13;
-  --surface: rgba(255,255,255,0.055);
-  --surface-2: rgba(255,255,255,0.088);
-  --border: rgba(255,255,255,0.10);
-  --border-hi: rgba(255,255,255,0.22);
+  --bg: #0b0e15;
+  --surface: #141925;
+  --surface-2: #1c2333;
+  --border: rgba(255,255,255,0.09);
+  --border-hi: rgba(255,255,255,0.18);
   --text: #f3f6fc;
   --muted: #94a3b8;
   --accent: #3b82f6;
@@ -18,14 +18,12 @@
   --ok: #10b981;
   --warn: #f59e0b;
   --danger: #ef4444;
-  --radius: 18px;
+  --radius: 16px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
   margin: 0; padding: 0;
-  background: radial-gradient(120% 60% at 50% -10%, rgba(59,130,246,0.22), transparent 60%),
-              radial-gradient(90% 50% at 90% 20%, rgba(139,92,246,0.14), transparent 55%),
-              var(--bg);
+  background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "MiSans", "Segoe UI", Roboto, sans-serif;
   min-height: 100vh;
@@ -87,7 +85,7 @@ html, body {
 .card {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
-  backdrop-filter: blur(18px);
+  contain: layout style;
 }
 .card-title {
   display: flex; align-items: center; justify-content: space-between;
@@ -223,7 +221,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 5px; curso
 
 /* Modal */
 .modal-bg {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.74); backdrop-filter: blur(8px);
+  position: fixed; inset: 0; background: rgba(0,0,0,0.72);
   display: none; align-items: flex-end; justify-content: center; z-index: 80;
 }
 .modal-bg.open { display: flex; }
@@ -740,12 +738,23 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 5px; curso
   var previewNodes = [];
   var iconImgCache = {};
   var iconBust = Date.now();
+  var _previewRaf = 0;
+  var _cvW = 0, _cvH = 0, _cvDpr = 1;
+
+  function schedulePreview() {
+    if (_previewRaf) return;
+    _previewRaf = requestAnimationFrame(function() {
+      _previewRaf = 0;
+      drawPreviewNow();
+    });
+  }
+  function drawPreview() { schedulePreview(); }
 
   function getAppIconImg(pkg) {
     if (!pkg) return null;
     if (iconImgCache[pkg]) return iconImgCache[pkg].loaded ? iconImgCache[pkg].img : null;
     var entry = { img: new Image(), loaded: false, failed: false };
-    entry.img.onload = function() { entry.loaded = true; drawPreview(); };
+    entry.img.onload = function() { entry.loaded = true; schedulePreview(); };
     entry.img.onerror = function() { entry.failed = true; };
     entry.img.src = 'icons/' + encodeURIComponent(pkg) + '.png?v=' + iconBust;
     iconImgCache[pkg] = entry;
@@ -847,7 +856,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 5px; curso
 
       var showRealIcon = it.pkg && it.iconMode !== 'vector';
       var badgeInner = showRealIcon
-        ? '<img src="icons/' + encodeURIComponent(it.pkg) + '.png?v=' + iconBust + '" onerror="this.style.display=\'none\';this.parentElement.textContent=\'' + esc(itemGlyph(it)) + '\'" />'
+        ? '<img loading="lazy" decoding="async" src="icons/' + encodeURIComponent(it.pkg) + '.png?v=' + iconBust + '" onerror="this.style.display=\'none\';this.parentElement.textContent=\'' + esc(itemGlyph(it)) + '\'" />'
         : esc(itemGlyph(it));
 
       var tagCls = it.type === 'shell' ? ' shell' : (it.type === 'shortcut' ? ' shortcut' : '');
@@ -931,13 +940,17 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 5px; curso
   }
 
   /* ================= Live Canvas Preview (with REAL App Icons!) ================= */
-  function drawPreview() {
+  function drawPreviewNow() {
     var canvas = $('previewCanvas');
-    var rect = canvas.parentElement.getBoundingClientRect();
-    var dpr = window.devicePixelRatio || 1;
-    var w = Math.max(260, rect.width || 320);
-    var h = Math.max(220, rect.height || 238);
-    canvas.width = w * dpr; canvas.height = h * dpr;
+    if (!_cvW || !_cvH) {
+      var rect = canvas.parentElement.getBoundingClientRect();
+      _cvDpr = Math.min(2, window.devicePixelRatio || 1);
+      _cvW = Math.max(260, Math.round(rect.width || 320));
+      _cvH = Math.max(220, Math.round(rect.height || 238));
+      canvas.width = _cvW * _cvDpr;
+      canvas.height = _cvH * _cvDpr;
+    }
+    var w = _cvW, h = _cvH, dpr = _cvDpr;
     var ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
@@ -1220,19 +1233,22 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 5px; curso
     renderAppList($('appSearch').value);
   }
 
-  function renderAppList(q) {
+  var appListLimit = 45;
+  function renderAppList(q, resetLimit) {
+    if (resetLimit !== false) appListLimit = 45;
     var box = $('appPickerList'), kw = (q || '').trim().toLowerCase(), all = installedApps || [];
     var list = all.filter(function(a) { return !kw || a.name.toLowerCase().indexOf(kw) >= 0 || a.pkg.toLowerCase().indexOf(kw) >= 0; });
-    $('appCountInfo').textContent = 'Hiển thị ' + list.length + ' / ' + all.length + ' ứng dụng';
+    $('appCountInfo').textContent = 'Tìm thấy ' + list.length + ' / ' + all.length + ' ứng dụng';
     if (!list.length) { box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Không tìm thấy ứng dụng phù hợp</div>'; return; }
     box.innerHTML = '';
     var frag = document.createDocumentFragment();
-    list.forEach(function(a) {
+    var slice = list.slice(0, appListLimit);
+    slice.forEach(function(a) {
       var row = document.createElement('div'); row.className = 'app-row';
       var tag = a.isLauncher ? '' : '<span class="sc-tag" style="background:rgba(148,163,184,0.2);color:#cbd5e1">Hệ thống</span>';
       var letter = esc((a.name || a.pkg).substring(0, 2).toUpperCase());
       row.innerHTML =
-        '<div class="aico"><img src="icons/' + encodeURIComponent(a.pkg) + '.png?v=' + iconBust + '" onerror="this.style.display=\'none\';this.parentElement.textContent=\'' + letter + '\'" /></div>' +
+        '<div class="aico"><img loading="lazy" decoding="async" src="icons/' + encodeURIComponent(a.pkg) + '.png?v=' + iconBust + '" onerror="this.style.display=\'none\';this.parentElement.textContent=\'' + letter + '\'" /></div>' +
         '<div class="ameta"><div class="an">' + tag + esc(a.name) + '</div><div class="ap">' + esc(a.pkg) + '</div></div>';
       row.onclick = function() {
         var useAct = !!a.act && a.pkg === 'com.android.contacts';
@@ -1243,6 +1259,13 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 5px; curso
       };
       frag.appendChild(row);
     });
+    if (list.length > appListLimit) {
+      var more = document.createElement('div');
+      more.style.cssText = 'padding:10px;text-align:center;font-size:12px;font-weight:700;color:#93c5fd;cursor:pointer';
+      more.textContent = 'Xem thêm (' + (list.length - appListLimit) + ' ứng dụng còn lại)...';
+      more.onclick = function() { appListLimit += 60; renderAppList(q, false); };
+      frag.appendChild(more);
+    }
     box.appendChild(frag);
   }
 
@@ -1276,11 +1299,11 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 5px; curso
     }
     box.innerHTML = '';
     var frag = document.createDocumentFragment();
-    list.forEach(function(s) {
+    list.slice(0, 60).forEach(function(s) {
       var row = document.createElement('div'); row.className = 'app-row';
       var letter = esc((s.appName || s.pkg).substring(0, 2).toUpperCase());
       row.innerHTML =
-        '<div class="aico"><img src="icons/' + encodeURIComponent(s.pkg) + '.png?v=' + iconBust + '" onerror="this.style.display=\'none\';this.parentElement.textContent=\'' + letter + '\'" /></div>' +
+        '<div class="aico"><img loading="lazy" decoding="async" src="icons/' + encodeURIComponent(s.pkg) + '.png?v=' + iconBust + '" onerror="this.style.display=\'none\';this.parentElement.textContent=\'' + letter + '\'" /></div>' +
         '<div class="ameta"><div class="an"><span class="sc-tag shortcut">' + esc(s.appName) + '</span>' + esc(s.label) + '</div><div class="ap">' + esc(s.pkg) + ' • ' + esc(s.id) + '</div></div>';
       row.onclick = function() {
         $('fType').value = 'shortcut';
@@ -1294,23 +1317,30 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 5px; curso
     box.appendChild(frag);
   }
 
-  /* ================= Backend Sync ================= */
+  /* ================= Backend Sync (Fast 1-Call Startup!) ================= */
   async function loadAll() {
-    var r1 = await ksuExec('sh ' + HELPER + ' get_config');
-    if (r1.errno === 0 && r1.stdout && r1.stdout.trim().startsWith('{')) {
+    var r = await ksuExec('sh ' + HELPER + ' init_bundle');
+    if (r.errno === 0 && r.stdout && r.stdout.trim().startsWith('{')) {
       try {
-        cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(r1.stdout.trim()));
-        if (!Array.isArray(cfg.items)) cfg.items = [];
+        var b = JSON.parse(r.stdout.trim());
+        if (b.cfgB64) {
+          cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(fromB64(b.cfgB64)));
+          if (!Array.isArray(cfg.items)) cfg.items = [];
+        }
+        if (b.profB64) {
+          profiles = JSON.parse(fromB64(b.profB64)) || {};
+        }
+        var pill = $('statusPill'), st = $('statusText');
+        if (b.mounted) { pill.classList.remove('warn'); st.textContent = 'Hoạt động • Hot Reload'; }
+        else { pill.classList.add('warn'); st.textContent = 'Cần Reboot 1 lần'; }
+        if (b.version) $('curVerText').textContent = b.version + ' (' + b.versionCode + ')';
       } catch (_) {}
-    }
-    var r2 = await ksuExec('sh ' + HELPER + ' get_profiles');
-    if (r2.errno === 0 && r2.stdout && r2.stdout.trim().startsWith('{')) {
-      try { profiles = JSON.parse(r2.stdout.trim()) || {}; } catch (_) {}
+    } else if (!HAS_KSU) {
+      $('statusPill').classList.add('warn'); $('statusText').textContent = 'Demo';
     }
     renderProfiles();
     syncControlsFromCfg();
     renderItems();
-    refreshStatus();
   }
 
   async function saveConfig() {
@@ -1423,9 +1453,20 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 5px; curso
   $('btnCloseModal').onclick = closeModal;
   $('btnCancelEdit').onclick = closeModal;
   $('fType').onchange = updateFormVisibility;
-  $('appSearch').oninput = function() { renderAppList(this.value); };
+  var _appSearchTimer = null;
+  $('appSearch').oninput = function() {
+    var v = this.value;
+    clearTimeout(_appSearchTimer);
+    _appSearchTimer = setTimeout(function() { renderAppList(v, true); }, 110);
+  };
   $('chkAllApps').onchange = function() { loadInstalledApps(this.checked); };
-  $('scSearch').oninput = function() { renderShortcutList(this.value); };
+  var _scSearchTimer = null;
+  $('scSearch').oninput = function() {
+    var v = this.value;
+    clearTimeout(_scSearchTimer);
+    _scSearchTimer = setTimeout(function() { renderShortcutList(v); }, 110);
+  };
+  window.addEventListener('resize', function() { _cvW = 0; _cvH = 0; schedulePreview(); });
 
   $('btnTestShell').onclick = async function() {
     var c = $('fCmd').value.trim(); if (!c) { toast('Nhập lệnh shell trước!', true); return; }
@@ -1545,7 +1586,6 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 5px; curso
   try { if (HAS_KSU && window.ksu.fullScreen) window.ksu.fullScreen(true); } catch (_) {}
   initModalStatic();
   loadAll();
-  setTimeout(function() { checkForUpdate(true); }, 1200);
 })();
 </script>
 </body>

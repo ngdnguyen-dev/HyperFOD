@@ -1,12 +1,6 @@
-## HyperFOD v2.0.0 Universal (by ngdnguyen)
-- **Universal On-Device Patcher (ZIP siêu nhẹ ~1.3 MB thay vì 64 MB!):** Tự động trích & patch `MiuiSystemUI.apk` gốc ngay trên điện thoại lúc cài bằng `dexlib2` + tự `zipalign` 4-byte chuẩn. Chạy được trên nhiều máy Xiaomi / Redmi / POCO HyperOS và chống bootloop tuyệt đối nếu sai bản ROM.
-- **Tối ưu hiệu năng & Cảm giác mượt mà:**
-  - **Pre-warm & Cache Icon chạy nền** — không còn khựng lần bung đầu dù gắn 10–12 app.
-  - **Tốc độ bung menu (`50–350 ms`) + Hiệu ứng nảy lò xo (`OvershootInterpolator`)**.
-  - **Độ nhạy Trượt nhanh (`Fast-Slide`)**: vuốt thẳng ra khỏi vòng vân tay để bung ngay không cần đợi vòng tải.
-  - **Tuỳ chỉnh rung Haptic**: Tắt / Nhẹ / Vừa / Mạnh cho cả lúc bung menu và trượt chọn icon.
-- **Tính năng WebUI nâng cấp mạnh:**
-  - **Icon thật 100% của App** trong danh sách chọn app và trên khung **Xem trước trực tiếp (Live Preview)**.
-  - **App Shortcuts**: đọc trực tiếp lối tắt ẩn của các app (Quét QR, Chuyển tiền, Ghi chú mới...) chỉ 1 chạm.
-  - **Lệnh Shell Root (`type: "shell"`)** qua daemon `inotifyd` 0% CPU + thêm 5 chức năng tích hợp mới (Không làm phiền, Tự xoay, Sáng tối đa, Khoá màn hình, Bài trước).
-  - **Quản lý nhiều Bộ cấu hình (Profiles)**: lưu / chuyển nhanh bộ lối tắt 1 chạm.
+## HyperFOD v2.0.1 Universal (Tối ưu độ mượt WebUI 120Hz)
+- **Fix triệt để đơ / lag WebUI trên Android WebView:**
+  - Gỡ bỏ `backdrop-filter: blur(...)` trên toàn bộ card/modal gây nghẽn GPU khi cuộn và kéo thanh trượt.
+  - Tối ưu Live Preview `<canvas>`: chỉ cấp phát kích thước 1 lần + đồng bộ vẽ qua `requestAnimationFrame` (không còn giật khi kéo slider).
+  - Gộp khởi động WebUI thành **1 lệnh `init_bundle` siêu nhanh** (bỏ `dumpsys` và `check_update` ngầm lúc vừa mở trang).
+  - Cache danh sách ứng dụng (`apps_launcher.cache`), thêm `loading="lazy" decoding="async"` cho icon thật, phân trang 45 mục + debounce tìm kiếm 110ms.
